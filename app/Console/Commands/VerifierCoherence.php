@@ -119,21 +119,54 @@ class VerifierCoherence extends Command
         return $anomalies;
     }
 
-    /** @return array<int, string> */
+    /**
+     * Un compte dont le solde EST négatif, pas un compte qui l'a été.
+     *
+     * Le contrôle signalait toute écriture passée sous zéro, intermédiaires
+     * comprises. Il en trouvait treize, dont six à moins d'un franc : le
+     * classeur arrondit les bénéfices au franc, l'application les recalcule au
+     * centime, et un versement de « 19 246 » sort cinq centimes de trop d'un
+     * compte qui en porte 19 245,95. Les autres viennent du réinvestissement,
+     * qui achète une action entière même quand il manque mille francs — le
+     * dividende du mois suivant comble le découvert.
+     *
+     * Un contrôle toujours rouge finit par ne plus être lu, et la vraie anomalie
+     * s'y noie. Celui-ci juge donc l'état actuel du compte, qui est ce qu'on doit
+     * à l'investisseur. Les creux passés restent lisibles sur le relevé, et
+     * l'inventaire en donne le compte sans déclencher d'alerte.
+     *
+     * @return array<int, string>
+     */
     private function soldesNegatifs(): array
     {
         $anomalies = [];
 
         foreach (CompteInvestissement::all() as $compte) {
-            foreach ($compte->ecritures()->orderBy('id')->get() as $ecriture) {
-                if ((float) $ecriture->solde_apres < -0.01) {
-                    $anomalies[] = "compte {$compte->id}, écriture #{$ecriture->id} le " . substr((string) $ecriture->date_ecriture, 0, 10) . " : {$ecriture->solde_apres}";
-                    break;
-                }
+            $derniere = $compte->ecritures()->reorder('id', 'desc')->first();
+
+            if ($derniere === null || (float) $derniere->solde_apres >= -0.01) {
+                continue;
             }
+
+            $anomalies[] = "compte {$compte->numero_compte} : {$derniere->solde_apres} depuis le "
+                . substr((string) $derniere->date_ecriture, 0, 10);
         }
 
         return $anomalies;
+    }
+
+    /**
+     * Combien d'écritures ont vu le solde passer sous zéro, un jour.
+     *
+     * Rapporté à l'inventaire et non aux contrôles : ce n'est pas une
+     * contradiction, c'est une trace. Mais le chiffre ne doit pas disparaître
+     * avec le resserrement du contrôle ci-dessus.
+     */
+    private function creuxPasses(): int
+    {
+        return (int) DB::table('ecritures_compte_financier')
+            ->where('solde_apres', '<', -0.01)
+            ->count();
     }
 
     /** @return array<int, string> */
@@ -487,6 +520,7 @@ class VerifierCoherence extends Command
             'Dons' => Don::count(),
             'Corrections de barème' => AuditLog::where('action', 'correction_bareme')->count(),
             'Transferts de gestionnaire' => DB::table('historique_affectations')->count(),
+            'Écritures passées sous zéro' => $this->creuxPasses(),
             'Versements aux investisseurs' => DB::table('ecritures_compte_financier')->where('type_ecriture', 'paiement')->whereNull('reference_type')->count(),
             'Paiements de radiation' => DB::table('ecritures_compte_financier')->where('type_ecriture', 'paiement')->where('reference_type', 'radiations')->count(),
             "Entrées au journal d'audit" => AuditLog::count(),

@@ -146,7 +146,7 @@
                     @forelse ($mesInvestisseurs as $inv)
                         <a href="{{ route('investisseurs.show', $inv) }}" wire:navigate
                            class="-mx-2 flex items-center justify-between rounded-champ px-2 py-2.5 transition hover:bg-gray-50">
-                            <span class="text-sm text-gray-800">{{ $inv->nom }} {{ $inv->prenom }}</span>
+                            <span class="text-sm text-gray-800">{{ $inv->nom_affiche }}</span>
                             <span class="font-mono text-xs text-gray-400">{{ $inv->identifiant_externe }}</span>
                         </a>
                     @empty
@@ -213,7 +213,7 @@
                         <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primaire-50 text-xs font-semibold uppercase text-primaire-800">
                             {{ \Illuminate\Support\Str::substr($inv->prenom ?: $inv->nom, 0, 1) }}{{ \Illuminate\Support\Str::substr($inv->nom, 0, 1) }}
                         </span>
-                        <span class="min-w-0 flex-1 truncate text-sm text-gray-800">{{ $inv->nom }} {{ $inv->prenom }}</span>
+                        <span class="min-w-0 flex-1 truncate text-sm text-gray-800">{{ $inv->nom_affiche }}</span>
                         <span class="shrink-0 font-mono text-xs text-gray-400">{{ $inv->identifiant_externe }}</span>
                         <span class="hidden shrink-0 text-xs text-gray-400 sm:block">{{ $inv->created_at->diffForHumans() }}</span>
                     </a>

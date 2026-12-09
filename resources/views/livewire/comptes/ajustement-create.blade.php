@@ -12,7 +12,7 @@
 
     <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 mt-2 mb-1">{{ __("Ajustement du compte financier") }}</h1>
     <p class="text-sm text-gray-500 mb-6">
-        {{ $compte->investisseur->nom }} {{ $compte->investisseur->prenom }} ·
+        {{ $compte->investisseur->nom_affiche }} ·
         <span class="font-mono">{{ $compte->numero_compte }}</span> ({{ __(\App\Support\Libelles::categorie($compte->categorie)) }})
     </p>
 

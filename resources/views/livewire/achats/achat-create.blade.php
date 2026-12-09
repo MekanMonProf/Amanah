@@ -2,7 +2,7 @@
     <a href="{{ route('investisseurs.show', $investisseur) }}" wire:navigate class="text-sm text-gray-500 hover:underline">{{ __("← Retour au dossier") }}</a>
 
     <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 mt-2 mb-1">{{ __("Nouvel achat d'actions") }}</h1>
-    <p class="text-sm text-gray-500 mb-6">{{ $investisseur->nom }} {{ $investisseur->prenom }} · {{ $investisseur->identifiant_externe }}</p>
+    <p class="text-sm text-gray-500 mb-6">{{ $investisseur->nom_affiche }} · {{ $investisseur->identifiant_externe }}</p>
 
     @php($manquants = $investisseur->champsManquants())
     @if ($manquants)
@@ -45,7 +45,7 @@
                     <span>
                         <span class="text-sm font-medium text-gray-800">{{ __("Offrir ces actions en présent (hommage ou cadeau)") }}</span>
                         <span class="block text-xs text-gray-500 mt-0.5">
-                            {{ __(":donateur paie l'achat, mais les actions ne sont pas portées à son compte : elles sont comptabilisées au Waqf caritatif « :waqf ». La personne honorée est mentionnée sur l'attestation, sans détenir les actions ni acquérir de droit.", ["donateur" => $investisseur->nom . ' ' . $investisseur->prenom, "waqf" => \App\Models\Investisseur::NOM_WAQF_CARITATIF]) }}
+                            {{ __(":donateur paie l'achat, mais les actions ne sont pas portées à son compte : elles sont comptabilisées au Waqf caritatif « :waqf ». La personne honorée est mentionnée sur l'attestation, sans détenir les actions ni acquérir de droit.", ["donateur" => $investisseur->nomAffiche(), "waqf" => \App\Models\Investisseur::NOM_WAQF_CARITATIF]) }}
                         </span>
                     </span>
                 </label>
@@ -87,7 +87,7 @@
                                     <option value="">{{ $typePresent === 'memoire' ? __("— Sélectionner un investisseur déclaré décédé —") : __("— Sélectionner un investisseur —") }}</option>
                                     @foreach ($this->defuntsDisponibles as $defunt)
                                         <option value="{{ $defunt->id }}">
-                                            {{ $defunt->nom }} {{ $defunt->prenom }} ({{ $defunt->identifiant_externe }}){{ $defunt->date_deces ? ' — ' . __('décédé(e) le :date', ['date' => $defunt->date_deces->format('d/m/Y')]) : '' }}
+                                            {{ $defunt->nom_affiche }} ({{ $defunt->identifiant_externe }}){{ $defunt->date_deces ? ' — ' . __('décédé(e) le :date', ['date' => $defunt->date_deces->format('d/m/Y')]) : '' }}
                                         </option>
                                     @endforeach
                                 </select>
@@ -107,7 +107,7 @@
 
                         <div>
                             <label class="text-sm text-gray-600">
-                                {{ __("Lien avec :donateur", ["donateur" => $investisseur->nom . ' ' . $investisseur->prenom]) }}
+                                {{ __("Lien avec :donateur", ["donateur" => $investisseur->nomAffiche()]) }}
                                 <span class="text-gray-400">{{ __("(facultatif)") }}</span>
                             </label>
                             <input type="text" wire:model="lienAvecDonateur" maxlength="100" list="liens-defunt"

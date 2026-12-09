@@ -73,7 +73,7 @@ class MessageWhatsapp
             ? "Assalamou aleykoum :nom, un accès vient d'être créé pour vous sur AMANAH (AND DOX S.A.)."
             : "Assalamou aleykoum :nom, votre mot de passe AMANAH (AND DOX S.A.) vient d'être réinitialisé.";
 
-        return __($salutation, ['nom' => trim($investisseur->prenom . ' ' . $investisseur->nom)], $langue)
+        return __($salutation, ['nom' => $investisseur->nomDAppel()], $langue)
             . "\n\n"
             . __("Identifiant : :identifiant", ['identifiant' => $identifiant], $langue) . "\n"
             . __("Mot de passe temporaire : :motdepasse", ['motdepasse' => $motDePasse], $langue) . "\n"

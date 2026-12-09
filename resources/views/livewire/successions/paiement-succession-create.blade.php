@@ -3,7 +3,7 @@
 
     <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 mt-2 mb-1">{{ __("Versement — Succession") }}</h1>
     <p class="text-sm text-gray-500 mb-6">
-        {{ __('Défunt :') }} {{ $defunt->nom }} {{ $defunt->prenom }} ({{ $defunt->identifiant_externe }}) ·
+        {{ __('Défunt :') }} {{ $defunt->nom_affiche }} ({{ $defunt->identifiant_externe }}) ·
         {{ __("Compte") }} <span class="font-mono">{{ $compte->numero_compte }}</span>
         @if ($mandataire)
             <br>{{ __("Mandataire :") }} {{ $mandataire->nom }} {{ $mandataire->prenom }} ({{ $mandataire->lien_parente }})

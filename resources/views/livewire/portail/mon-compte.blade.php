@@ -6,7 +6,7 @@
     @else
         <x-surtitre>{{ __('Mon espace') }}</x-surtitre>
         <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 mb-1">
-            {{ __("Bonjour :prenom", ["prenom" => $investisseur->prenom ?: $investisseur->nom]) }}
+            {{ __("Bonjour :prenom", ["prenom" => $investisseur->nomDAppel()]) }}
         </h1>
         <p class="text-sm text-gray-500 mb-6 font-mono">{{ $investisseur->identifiant_externe }}</p>
 

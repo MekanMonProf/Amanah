@@ -36,7 +36,7 @@
     @if ($succession)
         <p class="texte">
             AND DOX S.A. atteste que la succession de
-            <strong>{{ $investisseur->nom }} {{ $investisseur->prenom }}</strong>
+            <strong>{{ $investisseur->nom_affiche }}</strong>
             (identifiant {{ $investisseur->identifiant_externe }}), déclaré décédé{{ $investisseur->date_deces ? ' le ' . $investisseur->date_deces->translatedFormat('d F Y') : '' }},
             a donné lieu à la liquidation de
             <strong>{{ number_format($radiation->nombre_actions_radiees, 0, ',', ' ') }} action(s)</strong>
@@ -51,7 +51,7 @@
         </p>
     @else
         <p class="texte">
-            AND DOX S.A. atteste que <strong>{{ $investisseur->nom }} {{ $investisseur->prenom }}</strong>
+            AND DOX S.A. atteste que <strong>{{ $investisseur->nom_affiche }}</strong>
             (identifiant {{ $investisseur->identifiant_externe }}) a procédé à la radiation de
             <strong>{{ number_format($radiation->nombre_actions_radiees, 0, ',', ' ') }} action(s)</strong>
             de catégorie <strong>{{ \App\Support\Libelles::categorie($compte->categorie) }}</strong>, le

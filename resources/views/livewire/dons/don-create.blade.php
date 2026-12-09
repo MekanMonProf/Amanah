@@ -3,7 +3,7 @@
 
     <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 mt-2 mb-1">{{ __("Faire un don") }}</h1>
     <p class="text-sm text-gray-500 mb-6">
-        {{ __("Depuis") }} {{ $compteSource->investisseur->nom }} {{ $compteSource->investisseur->prenom }} ·
+        {{ __("Depuis") }} {{ $compteSource->investisseur->nom_affiche }} ·
         <span class="font-mono">{{ $compteSource->numero_compte }}</span> ({{ __(\App\Support\Libelles::categorie($compteSource->categorie)) }})
     </p>
 
@@ -59,7 +59,7 @@
                         @foreach ($this->resultatsRecherche as $compte)
                             <button type="button" wire:click="choisirDestinataire({{ $compte->id }})"
                                     class="w-full text-start px-3 py-2 hover:bg-gray-50 text-sm">
-                                {{ $compte->investisseur->nom }} {{ $compte->investisseur->prenom }}
+                                {{ $compte->investisseur->nom_affiche }}
                                 <span class="text-xs text-gray-400 font-mono">({{ $compte->numero_compte }})</span>
                             </button>
                         @endforeach

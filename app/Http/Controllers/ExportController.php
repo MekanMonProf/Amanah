@@ -259,7 +259,7 @@ class ExportController extends Controller
                     $d->date_don->format('d/m/Y'),
                     $sens,
                     $d->type_don === 'actions' ? 'Actions' : 'Solde',
-                    trim(($autre->investisseur->nom ?? '') . ' ' . ($autre->investisseur->prenom ?? '')),
+                    $autre->investisseur?->nomAffiche() ?? '',
                     $autre->investisseur->identifiant_externe ?? '',
                     $d->nombre_actions,
                     $d->montant,
@@ -310,7 +310,7 @@ class ExportController extends Controller
             fputcsv($flux, ['Investisseur', 'Identifiant', 'Compte', 'Catégorie', 'N° achat', 'Date', 'Type', 'Actions', 'Prix unitaire', 'Montant', 'Mode paiement'], ';');
             foreach ($achats as $a) {
                 fputcsv($flux, [
-                    $a->compte->investisseur->nom . ' ' . $a->compte->investisseur->prenom,
+                    $a->compte->investisseur->nomAffiche(),
                     $a->compte->investisseur->identifiant_externe,
                     $a->compte->numero_compte, $a->compte->categorie,
                     $a->numero_achat, $a->date_achat->format('d/m/Y'), $a->type_achat,
@@ -344,7 +344,7 @@ class ExportController extends Controller
             fputcsv($flux, ['Investisseur', 'Identifiant', 'Compte', 'Catégorie', 'Date', 'Type', 'Montant', 'Solde après', 'Observations'], ';');
             foreach ($ecritures as $e) {
                 fputcsv($flux, [
-                    $e->compte->investisseur->nom . ' ' . $e->compte->investisseur->prenom,
+                    $e->compte->investisseur->nomAffiche(),
                     $e->compte->investisseur->identifiant_externe,
                     $e->compte->numero_compte, $e->compte->categorie,
                     $e->date_ecriture->format('d/m/Y'), $e->type_ecriture, $e->montant, $e->solde_apres, $e->observations,
@@ -377,7 +377,7 @@ class ExportController extends Controller
             fputcsv($flux, ['Investisseur', 'Identifiant', 'Compte', 'Catégorie', 'N° radiation', 'Date', 'Actions radiées', 'Prix unitaire', 'Montant total'], ';');
             foreach ($radiations as $r) {
                 fputcsv($flux, [
-                    $r->compte->investisseur->nom . ' ' . $r->compte->investisseur->prenom,
+                    $r->compte->investisseur->nomAffiche(),
                     $r->compte->investisseur->identifiant_externe,
                     $r->compte->numero_compte, $r->compte->categorie,
                     $r->numero_radiation, $r->date_radiation->format('d/m/Y'),
@@ -446,10 +446,10 @@ class ExportController extends Controller
                 fputcsv($flux, [
                     $d->date_don->format('d/m/Y'),
                     $d->type_don === 'actions' ? 'Actions' : 'Solde',
-                    trim(($d->compteSource->investisseur->nom ?? '') . ' ' . ($d->compteSource->investisseur->prenom ?? '')),
+                    $d->compteSource->investisseur?->nomAffiche() ?? '',
                     $d->compteSource->investisseur->identifiant_externe ?? '',
                     $d->compteSource->numero_compte ?? '',
-                    trim(($d->compteDestinataire->investisseur->nom ?? '') . ' ' . ($d->compteDestinataire->investisseur->prenom ?? '')),
+                    $d->compteDestinataire->investisseur?->nomAffiche() ?? '',
                     $d->compteDestinataire->investisseur->identifiant_externe ?? '',
                     $d->compteDestinataire->numero_compte ?? '',
                     $d->nombre_actions,

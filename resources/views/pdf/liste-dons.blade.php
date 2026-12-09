@@ -25,7 +25,7 @@
 
     <h1>Dons — {{ $compte->numero_compte }}</h1>
     <div class="meta">
-        {{ $compte->investisseur->nom }} {{ $compte->investisseur->prenom }} ({{ $compte->investisseur->identifiant_externe }}) ·
+        {{ $compte->investisseur->nom_affiche }} ({{ $compte->investisseur->identifiant_externe }}) ·
         {{ $dons->count() }} don(s) — édité le {{ $dateGeneration->translatedFormat('d F Y à H:i') }}
     </div>
 
@@ -47,7 +47,7 @@
                     <td>{{ $donne ? 'Donné' : 'Reçu' }}</td>
                     <td>{{ $d->type_don === 'actions' ? 'Actions' : 'Solde' }}</td>
                     <td>
-                        {{ trim(($autre->investisseur->nom ?? '') . ' ' . ($autre->investisseur->prenom ?? '')) }}
+                        {{ $autre->investisseur?->nomAffiche() ?? '' }}
                         @if ($autre->investisseur->identifiant_externe ?? null)
                             ({{ $autre->investisseur->identifiant_externe }})
                         @endif

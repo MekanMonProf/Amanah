@@ -6,7 +6,7 @@
     <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 mt-2 mb-1">{{ __("Corriger les mentions de l'achat") }}</h1>
     <p class="text-sm text-gray-500 mb-6">
         {{ $achat->numero_achat }} · {{ $achat->date_achat->format('d/m/Y') }} ·
-        {{ $this->dossier->nom }} {{ $this->dossier->prenom }} · {{ $this->dossier->identifiant_externe }}
+        {{ $this->dossier->nom_affiche }} · {{ $this->dossier->identifiant_externe }}
     </p>
 
     {{-- Ce que cet écran ne touchera pas, dit avant d'ouvrir le formulaire :
@@ -105,7 +105,7 @@
                     </div>
                     <div>
                         <label class="text-sm text-gray-600">
-                            {{ __("Lien avec :donateur", ["donateur" => $this->dossier->nom . ' ' . $this->dossier->prenom]) }}
+                            {{ __("Lien avec :donateur", ["donateur" => $this->dossier->nomAffiche()]) }}
                             <span class="text-gray-400">{{ __("(facultatif)") }}</span>
                         </label>
                         {{-- Les mêmes suggestions qu'à la saisie, et en français :

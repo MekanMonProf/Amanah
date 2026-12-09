@@ -49,7 +49,7 @@
     <table class="bloc-investisseur">
         <tr>
             <td class="label">Investisseur</td>
-            <td><strong>{{ $investisseur->nom }} {{ $investisseur->prenom }}</strong></td>
+            <td><strong>{{ $investisseur->nom_affiche }}</strong></td>
         </tr>
         <tr>
             <td class="label">Identifiant</td>

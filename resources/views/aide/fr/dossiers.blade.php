@@ -13,6 +13,27 @@
     avant d'être enregistré.
 </p>
 
+<h2>Une personne morale</h2>
+
+<p>
+    Quand le dossier est au nom d'une entreprise, c'est elle qui détient les actions,
+    perçoit les dividendes et figure sur les attestations. L'application la nomme donc
+    partout par sa <strong>raison sociale</strong>, et non par la personne qui s'est
+    présentée au guichet.
+</p>
+
+<p>
+    Le <strong>représentant légal</strong> n'est pas perdu pour autant : il se lit sous
+    le titre de la fiche, et dans le bloc <strong>Entreprise</strong> avec le RCCM et le
+    NINEA. C'est lui qu'on appelle et à qui l'on envoie les identifiants.
+</p>
+
+<p class="note">
+    <strong>Un dossier repris sans raison sociale garde son nom.</strong> Mieux vaut le
+    nom saisi qu'un blanc. Renseignez la raison sociale dans <strong>Modifier le
+    dossier</strong> pour que l'entreprise se nomme correctement.
+</p>
+
 <h2>Compléter le dossier</h2>
 
 <p>

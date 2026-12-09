@@ -172,7 +172,7 @@
                                         {{ $investisseur->identifiant_externe }}
                                     </td>
                                     <td class="px-4 py-3 font-semibold text-gray-900">
-                                        {{ trim($investisseur->nom . ' ' . $investisseur->prenom) }}
+                                        {{ trim($investisseur->nomAffiche()) }}
                                         @if ($investisseur->statut !== 'actif')
                                             {{-- Un dossier inactif ou clos reste dans le portefeuille et
                                                  compte dans son volume : le taire le ferait chercher. --}}
@@ -249,7 +249,7 @@
                                             <a href="{{ route('investisseurs.show', $transfert->investisseur) }}" wire:navigate
                                                class="text-gray-700 hover:text-primaire-700 hover:underline">
                                                 <span class="font-mono text-xs text-gray-500">{{ $transfert->investisseur->identifiant_externe }}</span>
-                                                {{ trim($transfert->investisseur->nom . ' ' . $transfert->investisseur->prenom) }}
+                                                {{ trim($transfert->investisseur->nomAffiche()) }}
                                             </a>
                                         @else
                                             <span class="text-gray-400">{{ __("Dossier supprimé") }}</span>

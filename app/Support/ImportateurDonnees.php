@@ -377,10 +377,13 @@ class ImportateurDonnees
         }
 
         if (in_array($type, ['achats', 'ecritures'], true)) {
-            $reference['investisseurs'] = Investisseur::get(['id', 'identifiant_externe', 'nom', 'prenom', 'statut'])
+            // type_personne et raison_sociale accompagnent le nom : sans elles,
+            // nomAffiche() ne saurait pas reconnaître une personne morale et
+            // l'aperçu d'import nommerait le représentant au lieu de la société.
+            $reference['investisseurs'] = Investisseur::get(['id', 'identifiant_externe', 'nom', 'prenom', 'statut', 'type_personne', 'raison_sociale'])
                 ->mapWithKeys(fn ($i) => [strtoupper($i->identifiant_externe) => [
                     'id' => $i->id,
-                    'nom' => trim($i->nom . ' ' . $i->prenom),
+                    'nom' => $i->nomAffiche(),
                     'statut' => $i->statut,
                 ]])
                 ->all();

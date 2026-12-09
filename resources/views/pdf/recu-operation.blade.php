@@ -41,7 +41,7 @@
             la somme de <strong>{{ number_format($montant, 0, ',', ' ') }} CFA</strong> a été versée depuis le compte
         @endif
         <strong>{{ $compte->numero_compte }}</strong>
-        de <strong>{{ $investisseur->nom }} {{ $investisseur->prenom }}</strong>
+        de <strong>{{ $investisseur->nom_affiche }}</strong>
         (identifiant {{ $investisseur->identifiant_externe }}),
         le {{ $ecriture->date_ecriture->translatedFormat('d F Y') }},
         au titre de : {{ \App\Support\Libelles::typeEcriture($ecriture->type_ecriture) }}.

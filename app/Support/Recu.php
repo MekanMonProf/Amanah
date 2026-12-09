@@ -70,7 +70,7 @@ class Recu
         $entree = (float) $ecriture->montant >= 0;
 
         return __("Assalamou aleykoum :nom,", [
-            'nom' => trim($investisseur->prenom . ' ' . $investisseur->nom),
+            'nom' => $investisseur->nomDAppel(),
         ], $langue)
             . "\n\n"
             . ($entree

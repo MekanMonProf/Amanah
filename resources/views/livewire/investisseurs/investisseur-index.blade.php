@@ -127,7 +127,7 @@
                class="block bg-white border rounded-carte p-4 hover:bg-gray-50">
                 <div class="flex justify-between items-start mb-2">
                     <div>
-                        <div class="font-medium text-gray-800">{{ $inv->nom }} {{ $inv->prenom }}</div>
+                        <div class="font-medium text-gray-800">{{ $inv->nom_affiche }}</div>
                         <div class="text-xs text-gray-500 font-mono">{{ $inv->identifiant_externe }}</div>
                     </div>
                     <span class="px-2 py-1 text-xs rounded-full {{ $inv->statut === 'actif' ? 'bg-primaire-100 text-primaire-700' : 'bg-gray-100 text-gray-600' }}">
@@ -178,7 +178,7 @@
             @forelse ($investisseurs as $inv)
                 <tr class="hover:bg-gray-50">
                     <td class="p-3 font-mono text-sm">{{ $inv->identifiant_externe }}</td>
-                    <td class="p-3">{{ $inv->nom }} {{ $inv->prenom }}</td>
+                    <td class="p-3">{{ $inv->nom_affiche }}</td>
                     <td class="p-3 text-sm text-gray-600">
                         {{ $inv->gestionnaire?->user?->nom ?? '—' }}
                     </td>

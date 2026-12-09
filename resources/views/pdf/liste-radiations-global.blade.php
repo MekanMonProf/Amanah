@@ -36,7 +36,7 @@
         <tbody>
             @foreach ($radiations as $r)
                 <tr>
-                    <td>{{ $r->compte->investisseur->nom }} {{ $r->compte->investisseur->prenom }}</td>
+                    <td>{{ $r->compte->investisseur->nom_affiche }}</td>
                     <td>{{ $r->compte->investisseur->identifiant_externe }}</td>
                     <td>{{ $r->compte->numero_compte }}</td>
                     <td>{{ \App\Support\Libelles::categorie($r->compte->categorie) }}</td>

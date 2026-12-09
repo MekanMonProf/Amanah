@@ -36,7 +36,7 @@
         <tbody>
             @foreach ($achats as $a)
                 <tr>
-                    <td>{{ $a->compte->investisseur->nom }} {{ $a->compte->investisseur->prenom }}</td>
+                    <td>{{ $a->compte->investisseur->nom_affiche }}</td>
                     <td>{{ $a->compte->investisseur->identifiant_externe }}</td>
                     <td>{{ $a->compte->numero_compte }}</td>
                     <td>{{ \App\Support\Libelles::categorie($a->compte->categorie) }}</td>

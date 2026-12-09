@@ -12,7 +12,7 @@
 
     <x-surtitre>{{ __('Succession') }}</x-surtitre>
     <div class="mb-1 flex flex-wrap items-center gap-3">
-        <h1 class="text-2xl font-bold text-gray-900 sm:text-3xl">{{ trim($investisseur->nom . ' ' . $investisseur->prenom) }}</h1>
+        <h1 class="text-2xl font-bold text-gray-900 sm:text-3xl">{{ trim($investisseur->nomAffiche()) }}</h1>
         <span class="rounded-full px-2 py-1 text-xs {{ $investisseur->succession_reglee ? 'bg-primaire-100 text-primaire-700' : 'bg-or-100 text-or-700' }}">
             {{ $investisseur->succession_reglee ? __('Réglée') : __('À régler') }}
         </span>

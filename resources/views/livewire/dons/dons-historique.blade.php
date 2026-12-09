@@ -80,7 +80,7 @@
                         <td class="py-1">
                             @if ($autre?->investisseur)
                                 <a href="{{ route('investisseurs.show', $autre->investisseur) }}" wire:navigate class="text-primaire-700 hover:underline">
-                                    <bdi>{{ $autre->investisseur->nom }} {{ $autre->investisseur->prenom }}</bdi>
+                                    <bdi>{{ $autre->investisseur->nom_affiche }}</bdi>
                                 </a>
                                 <span class="block text-xs text-gray-400 font-mono">{{ $autre->numero_compte }}</span>
                             @else

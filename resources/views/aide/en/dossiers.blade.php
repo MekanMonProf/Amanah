@@ -12,6 +12,27 @@
     recorded.
 </p>
 
+<h2>A legal entity</h2>
+
+<p>
+    When the file is in a company's name, it is the company that holds the shares,
+    receives the dividends and appears on the certificates. The application therefore
+    names it everywhere by its <strong>registered name</strong>, not by the person who
+    came to the desk.
+</p>
+
+<p>
+    The <strong>legal representative</strong> is not lost for all that: they are shown
+    under the file's title, and in the <strong>Company</strong> block with the RCCM and
+    NINEA numbers. They are the one to call and to send the credentials to.
+</p>
+
+<p class="note">
+    <strong>A file carried over without a registered name keeps its own.</strong> The
+    name entered beats a blank. Fill in the registered name under <strong>Edit the
+    file</strong> so the company is named correctly.
+</p>
+
 <h2>Completing the file</h2>
 
 <p>

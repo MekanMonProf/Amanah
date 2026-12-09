@@ -26,12 +26,12 @@
     </div>
 
     <h1>Attestation de versement — Succession</h1>
-    <p class="sous-h1">Établie suite au décès de {{ $defunt->nom }} {{ $defunt->prenom }}</p>
+    <p class="sous-h1">Établie suite au décès de {{ $defunt->nom_affiche }}</p>
 
     <p class="texte">
         AND DOX S.A. atteste avoir versé la somme de <strong>{{ number_format($montantVerse, 0, ',', ' ') }} CFA</strong>
         le {{ $ecriture->date_ecriture->translatedFormat('d F Y') }}, dans le cadre du règlement de la succession
-        de <strong>{{ $defunt->nom }} {{ $defunt->prenom }}</strong>
+        de <strong>{{ $defunt->nom_affiche }}</strong>
         (identifiant {{ $defunt->identifiant_externe }}), décédé(e) le
         <strong>{{ $defunt->date_deces?->translatedFormat('d F Y') }}</strong>,
         au mandataire/procurataire désigné par la famille.
@@ -41,7 +41,7 @@
     <table class="details">
         <tr>
             <td class="label">Nom</td>
-            <td>{{ $defunt->nom }} {{ $defunt->prenom }}</td>
+            <td>{{ $defunt->nom_affiche }}</td>
         </tr>
         <tr>
             <td class="label">Identifiant</td>

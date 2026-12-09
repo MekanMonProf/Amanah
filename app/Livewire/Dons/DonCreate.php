@@ -103,7 +103,7 @@ class DonCreate extends Component
         abort_if($compte->id === $this->compteSource->id, 403);
 
         $this->compteDestinataireId = $compte->id;
-        $this->nomDestinataireChoisi = $compte->investisseur->nom . ' ' . $compte->investisseur->prenom . ' (' . $compte->numero_compte . ')';
+        $this->nomDestinataireChoisi = $compte->investisseur->nomAffiche() . ' (' . $compte->numero_compte . ')';
         $this->rechercheDestinataire = '';
     }
 
@@ -184,7 +184,7 @@ class DonCreate extends Component
                     referenceType: 'dons',
                     referenceId: $don->id,
                     observationCle: \App\Support\Observation::DON_SORTANT,
-                    observationParametres: ['beneficiaire' => $compteDestinataire->investisseur->nom, 'motif' => $this->motif],
+                    observationParametres: ['beneficiaire' => $compteDestinataire->investisseur->nomAffiche(), 'motif' => $this->motif],
                     userId: Auth::id(),
                 );
 
@@ -195,7 +195,7 @@ class DonCreate extends Component
                     referenceType: 'dons',
                     referenceId: $don->id,
                     observationCle: \App\Support\Observation::DON_ENTRANT,
-                    observationParametres: ['donateur' => $this->compteSource->investisseur->nom, 'motif' => $this->motif],
+                    observationParametres: ['donateur' => $this->compteSource->investisseur->nomAffiche(), 'motif' => $this->motif],
                     userId: Auth::id(),
                 );
 

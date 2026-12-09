@@ -161,7 +161,7 @@ class InvestisseurShow extends Component
 
         if ($aUnEmail) {
             \Illuminate\Support\Facades\Mail::to($this->investisseur->email)->send(
-                new \App\Mail\MotDePasseTemporaireMail($this->investisseur->nom . ' ' . $this->investisseur->prenom, $this->investisseur->email, $motDePasse, estNouveauCompte: true)
+                new \App\Mail\MotDePasseTemporaireMail($this->investisseur->nomAffiche(), $this->investisseur->email, $motDePasse, estNouveauCompte: true)
             );
         }
 
@@ -205,7 +205,7 @@ class InvestisseurShow extends Component
 
         if ($this->investisseur->user->email) {
             \Illuminate\Support\Facades\Mail::to($this->investisseur->user->email)->send(
-                new \App\Mail\MotDePasseTemporaireMail($this->investisseur->nom . ' ' . $this->investisseur->prenom, $this->investisseur->user->email, $nouveauMotDePasse, estNouveauCompte: false)
+                new \App\Mail\MotDePasseTemporaireMail($this->investisseur->nomAffiche(), $this->investisseur->user->email, $nouveauMotDePasse, estNouveauCompte: false)
             );
         }
 

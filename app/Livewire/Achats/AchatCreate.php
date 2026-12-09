@@ -187,7 +187,7 @@ class AchatCreate extends Component
     protected function nomDuDefunt(?Investisseur $defunt): string
     {
         return $defunt
-            ? trim($defunt->nom . ' ' . $defunt->prenom)
+            ? trim($defunt->nomAffiche())
             : trim($this->defuntNom);
     }
 

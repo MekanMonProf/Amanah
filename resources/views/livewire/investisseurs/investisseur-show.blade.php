@@ -5,8 +5,16 @@
         <div class="min-w-0">
             <x-surtitre>{{ __("Dossier investisseur") }}</x-surtitre>
             <h1 class="mt-1 text-2xl sm:text-3xl font-bold text-gray-900">
-                {{ $investisseur->nom }} {{ $investisseur->prenom }}
+                {{ $investisseur->nom_affiche }}
             </h1>
+            {{-- Le titre nomme désormais la société. Le représentant légal se
+                 lit juste en dessous : c'est lui qu'on appelle, et le perdre de
+                 vue en gagnant le bon titulaire serait un mauvais échange. --}}
+            @if ($investisseur->interlocuteur())
+                <p class="mt-1 text-sm text-gray-500">
+                    {{ __("Représentée par :nom", ['nom' => $investisseur->interlocuteur()]) }}
+                </p>
+            @endif
             <div class="mt-1 flex flex-wrap items-center gap-2">
                 <span class="font-mono text-sm text-gray-500">{{ $investisseur->identifiant_externe }}</span>
                 <span class="rounded-full px-2.5 py-0.5 text-xs font-medium
@@ -445,7 +453,7 @@
                     <li class="text-gray-800">
                         {{ $present->date_achat->format('d/m/Y') }} —
                         {{ __(":nombre action(s)", ["nombre" => \App\Support\Montant::format($present->nombre_actions)]) }}
-                        {{ __("offerte(s) par") }} <strong>{{ $present->offertPar?->nom }} {{ $present->offertPar?->prenom }}</strong>@if ($present->lien_avec_donateur) <span class="text-gray-500">({{ mb_strtolower($present->lien_avec_donateur) }})</span>@endif
+                        {{ __("offerte(s) par") }} <strong>{{ $present->offertPar?->nom_affiche }}</strong>@if ($present->lien_avec_donateur) <span class="text-gray-500">({{ mb_strtolower($present->lien_avec_donateur) }})</span>@endif
                     </li>
                 @endforeach
             </ul>

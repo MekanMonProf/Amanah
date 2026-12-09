@@ -170,6 +170,71 @@ class Investisseur extends Model
         return $identifiant;
     }
 
+    /**
+     * Le nom sous lequel ce dossier se présente partout.
+     *
+     * Une personne morale souscrit en son nom : c'est l'entreprise qui détient
+     * les actions, perçoit les dividendes et figure sur l'attestation. Les
+     * colonnes `nom` et `prenom` reçoivent pourtant, à la saisie, la personne
+     * physique qui se présente au guichet — son représentant légal. Les écrans
+     * affichaient donc le représentant là où le titulaire était attendu.
+     *
+     * La raison sociale fait foi dès qu'elle existe. À défaut — un dossier
+     * ancien, repris sans elle — on retombe sur `nom`, qui vaut mieux qu'un
+     * blanc.
+     */
+    public function nomAffiche(): string
+    {
+        if ($this->type_personne === 'morale' && filled($this->raison_sociale)) {
+            return trim($this->raison_sociale);
+        }
+
+        return trim($this->nom . ' ' . $this->prenom);
+    }
+
+    /**
+     * La même chose depuis une vue, sans parenthèses : {{ $investisseur->nom_affiche }}.
+     */
+    public function getNomAfficheAttribute(): string
+    {
+        return $this->nomAffiche();
+    }
+
+    /**
+     * Le nom tel qu'on s'adresse au titulaire : « Bonjour … ».
+     *
+     * Une personne physique s'appelle par son prénom d'abord — « Mamadou
+     * CAMARA » et non « CAMARA Mamadou », qui sonne comme un appel scolaire.
+     * Une société, elle, n'a pas de prénom : c'est sa raison sociale qu'on
+     * salue.
+     */
+    public function nomDAppel(): string
+    {
+        if ($this->type_personne === 'morale' && filled($this->raison_sociale)) {
+            return trim($this->raison_sociale);
+        }
+
+        return trim($this->prenom . ' ' . $this->nom);
+    }
+
+    /**
+     * La personne physique à qui l'on s'adresse pour ce dossier.
+     *
+     * Pour une personne morale, c'est le représentant légal : celui qu'on
+     * appelle, à qui l'on envoie les identifiants, et qui signe. Nul quand le
+     * dossier n'en déclare pas, auquel cas il n'y a personne à nommer.
+     */
+    public function interlocuteur(): ?string
+    {
+        if ($this->type_personne !== 'morale') {
+            return null;
+        }
+
+        return filled($this->representant_legal_nom)
+            ? trim($this->representant_legal_nom)
+            : (trim($this->nom . ' ' . $this->prenom) ?: null);
+    }
+
     public const NOM_WAQF_CARITATIF = 'Waqf Dolel Xamxam';
 
     /**

@@ -2,7 +2,7 @@
     <a href="{{ route('investisseurs.show', $investisseur) }}" wire:navigate class="text-sm text-gray-500 hover:underline">{{ __("← Retour au dossier") }}</a>
 
     <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 mt-2 mb-1">{{ __("Déclarer un décès") }}</h1>
-    <p class="text-sm text-gray-500 mb-6">{{ $investisseur->nom }} {{ $investisseur->prenom }} ({{ $investisseur->identifiant_externe }})</p>
+    <p class="text-sm text-gray-500 mb-6">{{ $investisseur->nom_affiche }} ({{ $investisseur->identifiant_externe }})</p>
 
     <div class="bg-red-50 border border-red-200 rounded-champ p-4 mb-6 text-sm text-red-800">
         ⚠️ {!! __("Cette action est <strong>irréversible depuis l'interface</strong> et gèle immédiatement tous les comptes de cet investisseur : plus aucun achat, complément, paiement, don ou radiation ne sera possible.") !!}

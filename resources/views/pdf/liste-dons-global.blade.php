@@ -45,10 +45,10 @@
                 <tr>
                     <td>{{ $d->date_don->format('d/m/Y') }}</td>
                     <td>{{ $d->type_don === 'actions' ? 'Actions' : 'Solde' }}</td>
-                    <td>{{ trim(($d->compteSource->investisseur->nom ?? '') . ' ' . ($d->compteSource->investisseur->prenom ?? '')) }}</td>
+                    <td>{{ $d->compteSource->investisseur?->nomAffiche() ?? '' }}</td>
                     <td>{{ $d->compteSource->investisseur->identifiant_externe ?? '' }}</td>
                     <td>{{ $d->compteSource->numero_compte ?? '' }}</td>
-                    <td>{{ trim(($d->compteDestinataire->investisseur->nom ?? '') . ' ' . ($d->compteDestinataire->investisseur->prenom ?? '')) }}</td>
+                    <td>{{ $d->compteDestinataire->investisseur?->nomAffiche() ?? '' }}</td>
                     <td>{{ $d->compteDestinataire->investisseur->identifiant_externe ?? '' }}</td>
                     <td>{{ $d->compteDestinataire->numero_compte ?? '' }}</td>
                     <td class="text-right">{{ number_format($d->nombre_actions, 0, ',', ' ') }}</td>

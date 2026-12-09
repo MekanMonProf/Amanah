@@ -26,7 +26,7 @@
 
     <h1>Écritures du compte financier — {{ $compte->numero_compte }}</h1>
     <div class="meta">
-        {{ $compte->investisseur->nom }} {{ $compte->investisseur->prenom }} ({{ $compte->investisseur->identifiant_externe }}) ·
+        {{ $compte->investisseur->nom_affiche }} ({{ $compte->investisseur->identifiant_externe }}) ·
         {{ $ecritures->count() }} écriture(s), ordre chronologique réel — édité le {{ $dateGeneration->translatedFormat('d F Y à H:i') }}
     </div>
 

@@ -70,7 +70,7 @@ class PaiementSuccessionCreate extends Component
             referenceId: $this->defunt->id,
             observationCle: \App\Support\Observation::selonReference(\App\Support\Observation::VERSEMENT_SUCCESSION, \App\Support\Observation::VERSEMENT_SUCCESSION_REF, $this->reference),
             observationParametres: [
-                'defunt' => trim($this->defunt->nom . ' ' . $this->defunt->prenom),
+                'defunt' => trim($this->defunt->nomAffiche()),
                 'mandataire' => trim($this->mandataire?->nom . ' ' . $this->mandataire?->prenom),
                 'mode' => $this->mode_paiement,
                 'reference' => $this->reference,
@@ -84,7 +84,7 @@ class PaiementSuccessionCreate extends Component
             entite: 'compte_investissement',
             entiteId: $this->compte->id,
             apres: [
-                'defunt' => $this->defunt->nom . ' ' . $this->defunt->prenom,
+                'defunt' => $this->defunt->nomAffiche(),
                 'mandataire' => $this->mandataire?->nom . ' ' . $this->mandataire?->prenom,
                 'montant' => $this->montant,
                 'mode_paiement' => $this->mode_paiement,

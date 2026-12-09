@@ -5,7 +5,7 @@
          autres formulaires : le titre dit l acte, la ligne dessous dit sur qui
          il porte. --}}
     <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 mt-2 mb-1">{{ __("Modifier le dossier") }}</h1>
-    <p class="text-sm text-gray-500 mb-6">{{ $investisseur->nom }} {{ $investisseur->prenom }} · {{ $investisseur->identifiant_externe }}</p>
+    <p class="text-sm text-gray-500 mb-6">{{ $investisseur->nom_affiche }} · {{ $investisseur->identifiant_externe }}</p>
 
     <form wire:submit="enregistrer" class="space-y-6">
 

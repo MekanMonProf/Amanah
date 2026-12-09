@@ -54,7 +54,7 @@
                         <td class="p-3">
                             <a href="{{ route('investisseurs.show', $succession) }}" wire:navigate
                                class="text-primaire-700 hover:underline">
-                                <bdi>{{ $succession->nom }} {{ $succession->prenom }}</bdi>
+                                <bdi>{{ $succession->nom_affiche }}</bdi>
                             </a>
                         </td>
                         <td class="p-3">{{ $succession->date_deces?->format('d/m/Y') ?? '—' }}</td>
@@ -94,7 +94,7 @@
                         <div class="min-w-0">
                             <a href="{{ route('investisseurs.show', $succession) }}" wire:navigate
                                class="font-medium text-primaire-700 hover:underline">
-                                <bdi>{{ $succession->nom }} {{ $succession->prenom }}</bdi>
+                                <bdi>{{ $succession->nom_affiche }}</bdi>
                             </a>
                             <p class="text-xs text-gray-500">{{ $succession->identifiant_externe }}</p>
                         </div>

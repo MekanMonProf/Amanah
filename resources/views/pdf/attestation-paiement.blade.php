@@ -27,7 +27,7 @@
     <h1>Attestation de versement</h1>
 
     <p class="texte">
-        AND DOX S.A. atteste avoir versé à <strong>{{ $investisseur->nom }} {{ $investisseur->prenom }}</strong>
+        AND DOX S.A. atteste avoir versé à <strong>{{ $investisseur->nom_affiche }}</strong>
         (identifiant {{ $investisseur->identifiant_externe }}) la somme de
         <strong>{{ number_format(abs($ecriture->montant), 0, ',', ' ') }} CFA</strong>,
         le {{ $ecriture->date_ecriture->translatedFormat('d F Y') }},

@@ -36,7 +36,7 @@
 
     @if ($achat->estUnPresent())
         <p class="texte">
-            AND DOX S.A. atteste que <strong>{{ $achat->offertPar->nom }} {{ $achat->offertPar->prenom }}</strong>
+            AND DOX S.A. atteste que <strong>{{ $achat->offertPar->nom_affiche }}</strong>
             (identifiant {{ $achat->offertPar->identifiant_externe }}) a offert
             <strong>{{ number_format($achat->nombre_actions, 0, ',', ' ') }} action(s)</strong> Waqf,
             au prix unitaire de {{ number_format($achat->prix_unitaire, 0, ',', ' ') }} CFA par action,
@@ -48,13 +48,13 @@
         </p>
         <p class="texte">
             Conformément au principe d'inaliénabilité du Waqf, ces actions sont versées au compte
-            institutionnel <strong>{{ $investisseur->nom }}</strong> ({{ $compte->numero_compte }}).
+            institutionnel <strong>{{ $investisseur->nom_affiche }}</strong> ({{ $compte->numero_compte }}).
             Elles n'ouvrent aucun droit patrimonial — ni restitution du capital, ni versement de
             dividendes — au donateur, ni à la personne honorée.
         </p>
     @elseif ($achat->estUnReinvestissement())
         <p class="texte">
-            AND DOX S.A. atteste que <strong>{{ $investisseur->nom }} {{ $investisseur->prenom }}</strong>
+            AND DOX S.A. atteste que <strong>{{ $investisseur->nom_affiche }}</strong>
             (identifiant {{ $investisseur->identifiant_externe }}) s'est vu attribuer
             <strong>{{ number_format($achat->nombre_actions, 0, ',', ' ') }} action(s)</strong>
             de catégorie <strong>{{ \App\Support\Libelles::categorie($compte->categorie) }}</strong>,
@@ -69,7 +69,7 @@
         </p>
     @else
         <p class="texte">
-            AND DOX S.A. atteste que <strong>{{ $investisseur->nom }} {{ $investisseur->prenom }}</strong>
+            AND DOX S.A. atteste que <strong>{{ $investisseur->nom_affiche }}</strong>
             (identifiant {{ $investisseur->identifiant_externe }}) a acquis
             <strong>{{ number_format($achat->nombre_actions, 0, ',', ' ') }} action(s)</strong>
             de catégorie <strong>{{ \App\Support\Libelles::categorie($compte->categorie) }}</strong>,
@@ -92,7 +92,7 @@
         @endif
         <tr>
             <td class="label">Offert par</td>
-            <td>{{ $achat->offertPar->nom }} {{ $achat->offertPar->prenom }} ({{ $achat->offertPar->identifiant_externe }})</td>
+            <td>{{ $achat->offertPar->nom_affiche }} ({{ $achat->offertPar->identifiant_externe }})</td>
         </tr>
         @endif
         <tr>

@@ -165,7 +165,7 @@ class GererSuccession extends Component
 
     protected function nomDefunt(): string
     {
-        return trim($this->investisseur->nom . ' ' . $this->investisseur->prenom);
+        return trim($this->investisseur->nomAffiche());
     }
 
     protected function compteWaqfCaritatif(): CompteInvestissement

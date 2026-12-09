@@ -24,7 +24,7 @@
 
     <h1>Historique des achats — {{ $compte->numero_compte }}</h1>
     <div class="meta">
-        {{ $compte->investisseur->nom }} {{ $compte->investisseur->prenom }} ({{ $compte->investisseur->identifiant_externe }}) ·
+        {{ $compte->investisseur->nom_affiche }} ({{ $compte->investisseur->identifiant_externe }}) ·
         {{ $achats->count() }} achat(s) — édité le {{ $dateGeneration->translatedFormat('d F Y à H:i') }}
     </div>
 

@@ -48,7 +48,7 @@
             @foreach ($investisseurs as $inv)
                 <tr>
                     <td>{{ $inv->identifiant_externe }}</td>
-                    <td>{{ $inv->nom }} {{ $inv->prenom }}</td>
+                    <td>{{ $inv->nom_affiche }}</td>
                     <td>{{ ucfirst($inv->type_personne) }}</td>
                     <td>{{ $inv->telephone }}</td>
                     <td>{{ $inv->pays }}</td>

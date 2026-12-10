@@ -107,6 +107,34 @@
     note.
 </p>
 
+<h3>Annuler l'opération</h3>
+
+<p>
+    Tant que le dividende du mois n'a pas été distribué, un achat ou une radiation
+    se reprend entièrement : <strong>Annuler</strong>, sur l'écran de correction de
+    l'achat ou sur la ligne de la radiation. Les actions cessent de compter, et
+    l'argent revient d'où il était parti.
+</p>
+
+<p>
+    L'opération n'est pas effacée pour autant. Elle reste dans l'historique,
+    <strong>barrée</strong>, avec la date, l'auteur et le motif — qu'il faut écrire.
+    Un historique sans trou mais menteur ne vaudrait rien, et une suppression par
+    erreur ne serait plus rattrapable.
+</p>
+
+<p class="note">
+    <strong>Après la distribution, c'est fermé.</strong> Le calcul rejoue tout
+    l'historique à chaque période : retirer une action après coup fausserait un
+    dividende déjà versé et une attestation déjà remise. L'écran dit alors quel mois
+    a été servi, et renvoie vers l'ajustement ou la radiation.
+</p>
+
+<p class="note">
+    <strong>Une radiation déjà payée ne s'annule pas non plus.</strong> L'argent est
+    sorti ; l'annulation ne saurait le rappeler. Reprenez d'abord le versement.
+</p>
+
 <h3>Le solde du compte</h3>
 
 <p>

@@ -106,6 +106,34 @@
     without being editable: it is the trace of an operation, not a remark.
 </p>
 
+<h3>Cancelling the operation</h3>
+
+<p>
+    As long as the month's dividend has not been distributed, a purchase or a
+    redemption can be taken back in full: <strong>Cancel</strong>, on the purchase's
+    correction screen or on the redemption's row. The shares stop counting, and the
+    money returns where it came from.
+</p>
+
+<p>
+    The operation is not erased for all that. It stays in the history,
+    <strong>struck through</strong>, with the date, the author and the reason — which
+    must be written. A history with no gaps but untruthful would be worth nothing,
+    and a deletion by mistake could no longer be put right.
+</p>
+
+<p class="note">
+    <strong>After distribution, it is closed.</strong> The calculation replays the
+    whole history for every period: removing a share after the fact would distort a
+    dividend already paid and a certificate already issued. The screen then says
+    which month was served, and points to the adjustment or the redemption.
+</p>
+
+<p class="note">
+    <strong>A redemption already paid cannot be cancelled either.</strong> The money
+    is gone; cancelling cannot call it back. Undo the payment first.
+</p>
+
 <h3>The account balance</h3>
 
 <p>

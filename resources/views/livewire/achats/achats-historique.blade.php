@@ -61,7 +61,9 @@
             </thead>
             <tbody class="divide-y">
                 @forelse ($achats as $achat)
-                    <tr>
+                    {{-- Barré et grisé : la ligne se lit encore, mais on voit
+                         qu'elle ne compte plus. --}}
+                    <tr class="{{ $achat->estAnnulee() ? 'text-gray-400 line-through' : '' }}">
                         <td class="py-1 font-mono text-xs">{{ $achat->numero_achat }}</td>
                         <td class="py-1">{{ $achat->date_achat->format('d/m/Y') }}</td>
                         <td class="py-1">
@@ -90,8 +92,12 @@
                         {{-- Corriger les mentions, jamais les montants : voir
                              AchatModifier. Absent pour qui ne fait que consulter,
                              et sur un dossier gelé par un décès. --}}
-                        <td class="py-1 text-end">
-                            @if (auth()->user()->role !== 'lecture' && ! $achat->dossier()->estDecede())
+                        <td class="py-1 text-end no-underline">
+                            @if ($achat->estAnnulee())
+                                <span class="inline-block text-xs text-gray-500 no-underline" title="{{ $achat->motif_annulation }}">
+                                    {{ __("Annulé le :date", ['date' => $achat->annule_le->format('d/m/Y')]) }}
+                                </span>
+                            @elseif (auth()->user()->role !== 'lecture' && ! $achat->dossier()->estDecede())
                                 <a href="{{ route('achats.modifier', $achat) }}" wire:navigate class="text-gray-600 hover:underline text-xs whitespace-nowrap">
                                     {{ __("Corriger") }}
                                 </a>

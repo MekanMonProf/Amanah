@@ -45,6 +45,7 @@
                     <th class="py-1"></th>
                     <th class="py-1"></th>
                     <th class="py-1"></th>
+                    <th class="py-1"></th>
                 </tr>
             </thead>
             <tbody class="divide-y">
@@ -53,7 +54,9 @@
                         $verse = (float) ($montantsVerses[$radiation->id] ?? 0);
                         $restant = $radiation->montant_total - $verse;
                     @endphp
-                    <tr>
+                    {{-- Barree et grisee : la ligne se lit encore, mais on voit
+                         qu'elle ne compte plus. --}}
+                    <tr class="{{ $radiation->estAnnulee() ? 'text-gray-400 line-through' : '' }}">
                         <td class="py-1 font-mono text-xs">{{ $radiation->numero_radiation }}</td>
                         <td class="py-1">
                             {{ $radiation->date_radiation->format('d/m/Y') }}
@@ -97,9 +100,51 @@
                                 {{ __("📄 Attestation") }}
                             </a>
                         </td>
+                        <td class="py-1 text-end no-underline">
+                            @if ($radiation->estAnnulee())
+                                <span class="text-xs text-gray-500 no-underline" title="{{ $radiation->motif_annulation }}">
+                                    {{ __("Annulée le :date", ['date' => $radiation->annule_le->format('d/m/Y')]) }}
+                                </span>
+                            @elseif (auth()->user()->role !== 'lecture' && $radiation->peutEtreAnnulee() && $verse <= 0)
+                                <button type="button" wire:click="basculerAnnulation({{ $radiation->id }})"
+                                        class="text-xs text-red-700 hover:underline whitespace-nowrap">
+                                    {{ __("Annuler") }}
+                                </button>
+                            @endif
+                        </td>
                     </tr>
+
+                    {{-- Le motif se saisit sous la ligne : la radiation reste
+                         sous les yeux pendant qu'on dit pourquoi on la reprend. --}}
+                    @if ($annulationOuverte === $radiation->id)
+                        <tr>
+                            <td colspan="9" class="bg-red-50 p-4">
+                                <label class="text-sm text-gray-700">
+                                    {{ __("Motif de l'annulation de :numero", ['numero' => $radiation->numero_radiation]) }}
+                                </label>
+                                <textarea wire:model="motifAnnulation" rows="2" maxlength="500"
+                                          placeholder="{{ __('Ex : saisie erronée, sortie finalement annulée...') }}"
+                                          class="w-full border rounded px-3 py-2 mt-1 text-sm"></textarea>
+                                @error('motifAnnulation') <span class="text-red-700 text-sm">{{ $message }}</span> @enderror
+                                <p class="text-xs text-gray-500 mt-1">
+                                    {{ __("Les actions reviendront au compte et le capital porté au solde en repartira.") }}
+                                </p>
+                                <div class="mt-3 flex items-center gap-3">
+                                    <button type="button" wire:click="annuler({{ $radiation->id }})"
+                                            wire:loading.attr="disabled" wire:target="annuler"
+                                            class="rounded-champ bg-red-700 px-4 py-2 text-sm font-semibold text-white hover:bg-red-800 disabled:opacity-50">
+                                        {{ __("Confirmer l'annulation") }}
+                                    </button>
+                                    <button type="button" wire:click="basculerAnnulation({{ $radiation->id }})"
+                                            class="text-sm text-gray-600 hover:underline">
+                                        {{ __("Y renoncer") }}
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    @endif
                 @empty
-                    <tr><td colspan="8" class="py-4 text-center text-gray-400">{{ __("Aucune radiation enregistrée.") }}</td></tr>
+                    <tr><td colspan="9" class="py-4 text-center text-gray-400">{{ __("Aucune radiation enregistrée.") }}</td></tr>
                 @endforelse
             </tbody>
         </table>

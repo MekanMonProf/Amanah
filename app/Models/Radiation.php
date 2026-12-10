@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class Radiation extends Model
 {
+    use Concerns\SAnnule;
+
     public const PREFIXE_SUCCESSION = 'RAD-SUCC-';
 
     protected $fillable = [
@@ -13,10 +15,12 @@ class Radiation extends Model
         'prix_unitaire_action', 'montant_total', 'mode_paiement', 'reference_facture',
         'mois_previsionnel_paiement', 'piece_justificative_path', 'observations',
         'observation_cle', 'observation_parametres',
+        'annule_le', 'annule_par', 'motif_annulation',
     ];
 
     protected $casts = [
         'date_radiation' => 'date',
+        'annule_le' => 'datetime',
         'mois_previsionnel_paiement' => 'date',
         'observation_parametres' => 'array',
     ];
@@ -50,5 +54,16 @@ class Radiation extends Model
     public function compte()
     {
         return $this->belongsTo(CompteInvestissement::class, 'compte_id');
+    }
+
+    /** Le mois à partir duquel cette sortie pèse sur les dividendes. */
+    public function moisConcerne(): \Illuminate\Support\Carbon
+    {
+        return $this->date_radiation->copy()->startOfMonth();
+    }
+
+    public function compteConcerne()
+    {
+        return $this->compte;
     }
 }

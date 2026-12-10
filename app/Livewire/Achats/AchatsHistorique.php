@@ -49,7 +49,12 @@ class AchatsHistorique extends Component
         // être une present et afficherait sinon une requête par achat.
         // compte.investisseur sert au lien « Corriger », qui doit savoir si le
         // dossier est gelé par un décès — sans quoi, là aussi, une requête par ligne.
-        $query = $this->compte->achats()->with('offertPar', 'compte.investisseur');
+        // Les achats annulés figurent ici, barrés, et nulle part ailleurs : un
+        // historique qui les tairait laisserait un trou inexplicable entre deux
+        // numéros. La portée globale les écarte partout où l'on compte, et on
+        // la lève ici seulement.
+        $query = $this->compte->achats()->withoutGlobalScopes()
+            ->with('offertPar', 'compte.investisseur', 'annulePar');
 
         if ($this->recherche) {
             $query->where(function ($q) {

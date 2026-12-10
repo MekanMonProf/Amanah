@@ -153,8 +153,51 @@
                 {{ __("Enregistrer la correction") }}
             </button>
             <a href="{{ route('investisseurs.show', $this->dossier) }}" wire:navigate class="text-sm text-gray-500 hover:underline">
-                {{ __("Annuler") }}
+                {{ __("Revenir sans enregistrer") }}
             </a>
         </div>
     </form>
+
+    {{-- L'annulation de l'achat. Hors du formulaire : ce n'est pas une
+         correction de plus, c'est le retrait de l'opération, et les deux ne
+         doivent pas se confondre sous un même bouton. --}}
+    <div class="mt-10 border-t pt-6">
+        <h2 class="font-semibold text-gray-800 mb-1">{{ __("Annuler cet achat") }}</h2>
+
+        @if ($this->peutAnnuler)
+            <p class="text-sm text-gray-600 mb-4">
+                {{ __("Les actions cesseront de compter et l'argent sorti du solde y reviendra. L'achat restera lisible dans l'historique, barré, avec votre motif.") }}
+            </p>
+
+            @if (! $annulationOuverte)
+                <button type="button" wire:click="basculerAnnulation"
+                        class="rounded-champ border border-red-300 px-4 py-2 text-sm font-semibold text-red-700 transition hover:bg-red-50">
+                    {{ __("Annuler cet achat") }}
+                </button>
+            @else
+                <div class="rounded-carte border border-red-200 bg-red-50 p-5">
+                    <label class="text-sm text-gray-700">{{ __("Motif de l'annulation") }}</label>
+                    <textarea wire:model="motifAnnulation" rows="2" maxlength="500"
+                              placeholder="{{ __('Ex : saisi deux fois, versement jamais reçu...') }}"
+                              class="w-full border rounded px-3 py-2 mt-1"></textarea>
+                    @error('motifAnnulation') <span class="text-red-700 text-sm">{{ $message }}</span> @enderror
+
+                    <div class="mt-3 flex items-center gap-3">
+                        <button type="button" wire:click="annuler" wire:loading.attr="disabled" wire:target="annuler"
+                                class="rounded-champ bg-red-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-red-800 disabled:opacity-50">
+                            {{ __("Confirmer l'annulation") }}
+                        </button>
+                        <button type="button" wire:click="basculerAnnulation" class="text-sm text-gray-600 hover:underline">
+                            {{ __("Y renoncer") }}
+                        </button>
+                    </div>
+                </div>
+            @endif
+        @else
+            {{-- Gris, pas rouge : ce n'est pas un refus, c'est un fait. --}}
+            <p class="rounded-champ border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
+                {{ $this->raisonDuVerrou }}
+            </p>
+        @endif
+    </div>
 </div>

@@ -104,6 +104,50 @@ class AchatModifier extends Component
         return $modes;
     }
 
+    /** Le motif de l'annulation, saisi dans le bloc du bas. */
+    public string $motifAnnulation = '';
+
+    public bool $annulationOuverte = false;
+
+    /** Tant que le mois n'est pas servi, l'achat se reprend entièrement. */
+    public function getPeutAnnulerProperty(): bool
+    {
+        return $this->achat->peutEtreAnnulee();
+    }
+
+    public function getRaisonDuVerrouProperty(): ?string
+    {
+        return $this->achat->raisonDuVerrou();
+    }
+
+    public function basculerAnnulation(): void
+    {
+        $this->annulationOuverte = ! $this->annulationOuverte;
+        $this->resetErrorBag('motifAnnulation');
+    }
+
+    /**
+     * Annule l'achat : les actions cessent de compter, l'argent sorti du solde
+     * y revient, et la ligne reste lisible, barrée, dans l'historique.
+     */
+    public function annuler(): void
+    {
+        $this->autoriser();
+
+        try {
+            \App\Support\Annulation::achat($this->achat, $this->motifAnnulation, \Illuminate\Support\Facades\Auth::id());
+        } catch (\Illuminate\Validation\ValidationException $refus) {
+            // Le service parle en « motif » ; l'écran l'attend sur sa propriété.
+            $this->addError('motifAnnulation', $refus->validator->errors()->first('motif'));
+
+            return;
+        }
+
+        session()->flash('succes', __("Achat :numero annulé.", ['numero' => $this->achat->numero_achat]));
+
+        $this->redirectRoute('investisseurs.show', $this->dossier, navigate: true);
+    }
+
     /**
      * Les règles sont rassemblées ici, et non posées en attributs sur chaque
      * propriété : celle du mode de paiement dépend de ce que l'achat porte

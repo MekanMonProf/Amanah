@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 class AchatAction extends Model
 {
     use HasFactory;
+    use \App\Models\Concerns\SAnnule;
 
     protected $table = 'achats_actions';
 
@@ -17,10 +18,12 @@ class AchatAction extends Model
         'photo_facture_path', 'observations', 'saisi_par',
         'offert_par_investisseur_id', 'type_present', 'present_pour', 'lien_avec_donateur', 'present_pour_investisseur_id',
         'observation_cle', 'observation_parametres',
+        'annule_le', 'annule_par', 'motif_annulation',
     ];
 
     protected $casts = [
         'date_achat' => 'date',
+        'annule_le' => 'datetime',
         'observation_parametres' => 'array',
     ];
 
@@ -60,6 +63,17 @@ class AchatAction extends Model
     public function presentPourInvestisseur()
     {
         return $this->belongsTo(Investisseur::class, 'present_pour_investisseur_id');
+    }
+
+    /** Le mois à partir duquel cet achat pèse sur les dividendes. */
+    public function moisConcerne(): \Illuminate\Support\Carbon
+    {
+        return $this->date_achat->copy()->startOfMonth();
+    }
+
+    public function compteConcerne()
+    {
+        return $this->compte;
     }
 
     /** L'achat est une present : payé par un donateur, comptabilisé au Waqf caritatif. */

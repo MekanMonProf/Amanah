@@ -64,6 +64,15 @@ class Observation
     public const VERSEMENT_SUCCESSION_REF = 'Versement succession de :defunt — au mandataire :mandataire — :mode (réf. :reference)';
     public const LIQUIDATION_RADIATION = 'Liquidation dans le cadre du règlement de succession de :defunt';
 
+    // --- Annulations ---
+    /**
+     * L'argent sorti du solde pour un achat qu'on annule y revient. Le type
+     * « ajustement » porte la ligne : c'est déjà celui qui corrige un solde en
+     * disant pourquoi, et lui en inventer un autre n'apprendrait rien de plus.
+     */
+    public const ANNULATION_ACHAT = 'Annulation de l\'achat :numero — :actions action(s) reprises. Motif : :motif';
+    public const ANNULATION_RADIATION = 'Annulation de la radiation :numero — :actions action(s) rendues. Motif : :motif';
+
     // --- Reprise de l'existant ---
     public const REPRISE_IMPORT = 'Reprise de données (import)';
 
@@ -98,6 +107,8 @@ class Observation
             self::VERSEMENT_SUCCESSION,
             self::VERSEMENT_SUCCESSION_REF,
             self::LIQUIDATION_RADIATION,
+            self::ANNULATION_ACHAT,
+            self::ANNULATION_RADIATION,
             self::REPRISE_IMPORT,
         ];
     }

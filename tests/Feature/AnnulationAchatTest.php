@@ -191,6 +191,45 @@ class AnnulationAchatTest extends TestCase
         Annulation::achat(AchatAction::avecAnnulees()->find($achat->id), 'Second motif', $personnel->id);
     }
 
+    /**
+     * Le piège de la portée globale, découvert en essayant l'écran : le numéro
+     * d'un achat se calcule sur max('id'), et un achat annulé écarté de ce
+     * calcul fait réattribuer un numéro déjà pris. La contrainte d'unicité
+     * rejette alors la saisie suivante.
+     */
+    public function test_annuler_le_dernier_achat_ne_bloque_pas_le_suivant(): void
+    {
+        $compte = $this->compte();
+        $dernier = $this->achat($compte, 4, '2026-11-20');
+
+        Annulation::achat($dernier, 'Saisi deux fois', $this->personnel()->id);
+
+        // Le numéro suivant doit dépasser celui de l'achat annulé.
+        $prochain = AchatAction::withoutGlobalScopes()->max('id') + 1;
+
+        $this->assertGreaterThan(
+            $dernier->id,
+            $prochain,
+            "Le numéro suivant retomberait sur celui d'un achat annulé.",
+        );
+    }
+
+    public function test_un_numero_porte_par_un_achat_annule_reste_pris(): void
+    {
+        $compte = $this->compte();
+        $achat = $this->achat($compte, 4, '2026-11-20');
+        $numero = $achat->numero_achat;
+
+        Annulation::achat($achat, 'Saisi deux fois', $this->personnel()->id);
+
+        // Vu par la voie ordinaire, le numéro semble libre — c'est là le piège.
+        $this->assertFalse(AchatAction::where('numero_achat', $numero)->exists());
+        $this->assertTrue(
+            AchatAction::withoutGlobalScopes()->where('numero_achat', $numero)->exists(),
+            'Le numéro doit rester pris : la ligne existe toujours.',
+        );
+    }
+
     // ---- Les pièces du décor ----------------------------------------------
 
     private function compte(string $categorie = 'commercial'): CompteInvestissement

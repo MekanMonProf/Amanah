@@ -7,6 +7,7 @@ use App\Models\Don;
 use App\Models\EcritureCompteFinancier;
 use App\Models\Heritier;
 use App\Models\Investisseur;
+use App\Models\PieceAchat;
 use App\Models\Radiation;
 use Illuminate\Database\Eloquent\Model;
 
@@ -57,6 +58,13 @@ class Document
         'achat' => [
             'modele' => AchatAction::class,
             'colonnes' => ['photo_facture_path'],
+        ],
+        // Les recus d'un achat sont des lignes, non des colonnes : une
+        // souscription se regle souvent en plusieurs envois, et numeroter des
+        // colonnes aurait fige un plafond. Voir PieceAchat.
+        'piece_achat' => [
+            'modele' => PieceAchat::class,
+            'colonnes' => ['fichier_path'],
         ],
         'radiation' => [
             'modele' => Radiation::class,
@@ -116,6 +124,10 @@ class Document
         $investisseurs = match (true) {
             $porteur instanceof Investisseur => [$porteur],
             $porteur instanceof Heritier => [$porteur->investisseur],
+            // Une piece d'achat suit le dossier de son achat : pour un
+            // present, c'est le donateur et non le compte du Waqf qui recoit
+            // les actions.
+            $porteur instanceof PieceAchat => [$porteur->achat?->dossier()],
             $porteur instanceof Don => [
                 $porteur->compteSource?->investisseur,
                 $porteur->compteDestinataire?->investisseur,

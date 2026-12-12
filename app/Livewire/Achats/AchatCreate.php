@@ -42,8 +42,15 @@ class AchatCreate extends Component
     #[Validate('nullable|string|max:100')]
     public string $reference_facture = '';
 
-    #[Validate('nullable|file|mimes:jpg,jpeg,png,pdf|max:5120')]
-    public $facture_upload = null;
+    /**
+     * Les recus joints. Plusieurs, parce qu'une souscription se regle souvent
+     * en plusieurs envois — deux virements Wave, un complement en especes.
+     *
+     * @var array<int, \Livewire\Features\SupportFileUploads\TemporaryUploadedFile>
+     */
+    #[Validate(['factures_upload' => 'nullable|array|max:10'])]
+    #[Validate(['factures_upload.*' => 'file|mimes:jpg,jpeg,png,pdf|max:5120'])]
+    public array $factures_upload = [];
 
     #[Validate('nullable|string|max:1000')]
     public string $observations = '';
@@ -225,12 +232,10 @@ class AchatCreate extends Component
             }
         }
 
-        $dernierNumero = \App\Models\AchatAction::max('id') + 1;
-
-        $cheminFacture = null;
-        if ($this->facture_upload) {
-            $cheminFacture = $this->facture_upload->store('factures-achats', 'local');
-        }
+        // withoutGlobalScopes : un achat annule reste en base et garde son
+        // numero. L'ecarter du calcul ferait reattribuer un numero deja pris,
+        // et la contrainte d'unicite rejetterait la saisie — constate.
+        $dernierNumero = \App\Models\AchatAction::withoutGlobalScopes()->max('id') + 1;
 
         $achat = $compte->achats()->create([
             'numero_achat' => 'ACH-' . str_pad((string) $dernierNumero, 5, '0', STR_PAD_LEFT),
@@ -241,7 +246,6 @@ class AchatCreate extends Component
             'montant' => $this->nombre_actions * $this->prix_unitaire,
             'mode_paiement' => $this->mode_paiement,
             'reference_facture' => $this->reference_facture ?: null,
-            'photo_facture_path' => $cheminFacture,
             'observations' => $this->observations ?: null,
             'saisi_par' => Auth::id(),
             'offert_par_investisseur_id' => $this->faireUnPresent ? $this->investisseur->id : null,
@@ -250,6 +254,8 @@ class AchatCreate extends Component
             'lien_avec_donateur' => $this->faireUnPresent ? (trim($this->lienAvecDonateur) ?: null) : null,
             'present_pour_investisseur_id' => $defunt?->id,
         ]);
+
+        \App\Support\PiecesJointes::attacher($achat, $this->factures_upload, Auth::id());
 
         if ($this->faireUnPresent) {
             session()->flash('succes', __("Achat :numero enregistré : :actions action(s) offerte(s) :formule :beneficiaire, versées au :compte (:waqf).", ["numero" => $achat->numero_achat, "actions" => $this->nombre_actions, "formule" => $achat->formulePresent(), "beneficiaire" => $achat->present_pour, "compte" => $compte->numero_compte, "waqf" => Investisseur::NOM_WAQF_CARITATIF]));

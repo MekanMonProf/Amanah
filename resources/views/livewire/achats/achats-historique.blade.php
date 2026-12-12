@@ -78,11 +78,15 @@
                         <td class="py-1 text-end">{{ \App\Support\Montant::format($achat->montant) }}</td>
                         <td class="py-1 text-xs text-gray-500">{{ $achat->mode_paiement ?: '—' }}</td>
                         <td class="py-1 text-end">
-                            @if ($achat->photo_facture_path)
-                                <a href="{{ \App\Support\Document::lien($achat, 'photo_facture_path') }}" target="_blank" class="text-primaire-700 hover:underline text-xs">
-                                    {{ __("Facture →") }}
-                                </a>
-                            @endif
+                            {{-- Un achat peut porter plusieurs reçus : chacun
+                                 son lien, sous son nom d'origine en infobulle. --}}
+                            @foreach ($achat->pieces as $piece)
+                                <a href="{{ \App\Support\Document::lien($piece, 'fichier_path') }}" target="_blank"
+                                   title="{{ $piece->nom_fichier }} · {{ $piece->tailleLisible() }}"
+                                   class="text-primaire-700 hover:underline text-xs whitespace-nowrap">
+                                    {{ $loop->count > 1 ? __("Reçu :rang →", ['rang' => $loop->iteration]) : __("Reçu →") }}
+                                </a>@if (! $loop->last)<br>@endif
+                            @endforeach
                         </td>
                         <td class="py-1 text-end">
                             <a href="{{ route('achats.attestation', $achat) }}" target="_blank" class="text-gray-600 hover:underline text-xs whitespace-nowrap">

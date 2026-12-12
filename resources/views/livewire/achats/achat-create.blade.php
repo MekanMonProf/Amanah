@@ -196,12 +196,17 @@
         </div>
 
         <div>
-            <label class="text-sm text-gray-600">{{ __("Facture ou reçu (photo / PDF)") }}</label>
-            <x-champ-fichier model="facture_upload" accept="image/*,.pdf" />
-            @error('facture_upload') <span class="text-red-600 text-sm">{{ $message }}</span> @enderror
-            <div wire:loading wire:target="facture_upload" class="text-xs text-gray-400 mt-1">{{ __("Envoi en cours...") }}</div>
-            @if ($facture_upload)
-                <p class="text-xs text-primaire-700 mt-1">✓ {{ __("Fichier prêt : :fichier", ["fichier" => $facture_upload->getClientOriginalName()]) }}</p>
+            <label class="text-sm text-gray-600">{{ __("Factures et reçus (photos / PDF)") }}</label>
+            <x-champ-fichier model="factures_upload" accept="image/*,.pdf" multiple />
+            @error('factures_upload') <span class="text-red-600 text-sm">{{ $message }}</span> @enderror
+            @error('factures_upload.*') <span class="text-red-600 text-sm">{{ $message }}</span> @enderror
+            <div wire:loading wire:target="factures_upload" class="text-xs text-gray-400 mt-1">{{ __("Envoi en cours...") }}</div>
+            @if ($factures_upload)
+                {{-- Un achat réglé en plusieurs envois a plusieurs reçus : on
+                     les nomme tous, pour qu'on voie ce qui partira. --}}
+                @foreach (array_filter($factures_upload) as $fichier)
+                    <p class="text-xs text-primaire-700 mt-1">✓ {{ __("Fichier prêt : :fichier", ["fichier" => $fichier->getClientOriginalName()]) }}</p>
+                @endforeach
             @endif
         </div>
 

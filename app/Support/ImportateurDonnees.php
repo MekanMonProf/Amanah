@@ -1038,13 +1038,13 @@ class ImportateurDonnees
     protected function prochainNumeroAchat(): string
     {
         do {
-            $numero = 'IMP-' . str_pad((string) (AchatAction::max('id') + 1), 5, '0', STR_PAD_LEFT);
+            $numero = 'IMP-' . str_pad((string) (AchatAction::withoutGlobalScopes()->max('id') + 1), 5, '0', STR_PAD_LEFT);
             $existe = AchatAction::where('numero_achat', $numero)->exists();
 
             if ($existe) {
                 // Un numéro IMP déjà pris signifie que la séquence des id a été rejouée :
                 // on bascule sur un suffixe aléatoire plutôt que de boucler indéfiniment.
-                $numero = 'IMP-' . str_pad((string) (AchatAction::max('id') + 1), 5, '0', STR_PAD_LEFT) . '-' . random_int(100, 999);
+                $numero = 'IMP-' . str_pad((string) (AchatAction::withoutGlobalScopes()->max('id') + 1), 5, '0', STR_PAD_LEFT) . '-' . random_int(100, 999);
                 $existe = AchatAction::where('numero_achat', $numero)->exists();
             }
         } while ($existe);

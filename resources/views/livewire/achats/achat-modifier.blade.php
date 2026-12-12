@@ -64,25 +64,35 @@
             </div>
 
             <div class="mt-4">
-                <label class="text-sm text-gray-600">{{ __("Pièce justificative") }}</label>
+                <label class="text-sm text-gray-600">{{ __("Factures et reçus") }}</label>
 
-                @if ($achat->photo_facture_path)
-                    <p class="text-sm text-gray-500 mt-1">
-                        {{ __("Pièce actuelle :") }}
-                        <a href="{{ \App\Support\Document::lien($achat, 'photo_facture_path') }}" target="_blank" class="text-primaire-700 hover:underline">
-                            {{ __("l'ouvrir →") }}
+                {{-- Les pièces déjà jointes, chacune avec son nom d'origine et
+                     son poids : on sait ce qu'on ouvre avant de cliquer. --}}
+                @forelse ($achat->pieces as $piece)
+                    <div class="mt-2 flex items-center gap-3 rounded-champ border border-gray-200 px-3 py-2">
+                        <span class="rounded bg-gray-100 px-2 py-0.5 font-mono text-xs text-gray-600">{{ $piece->extension() }}</span>
+                        <a href="{{ \App\Support\Document::lien($piece, 'fichier_path') }}" target="_blank"
+                           class="flex-1 truncate text-sm text-primaire-700 hover:underline">
+                            {{ $piece->nom_fichier }}
                         </a>
-                    </p>
-                @else
+                        <span class="text-xs text-gray-400 whitespace-nowrap">{{ $piece->tailleLisible() }}</span>
+                        <button type="button" wire:click="retirerPiece({{ $piece->id }})"
+                                wire:confirm="{{ __('Retirer :fichier ?', ['fichier' => $piece->nom_fichier]) }}"
+                                class="text-xs text-red-700 hover:underline whitespace-nowrap">
+                            {{ __("Retirer") }}
+                        </button>
+                    </div>
+                @empty
                     <p class="text-sm text-gray-500 mt-1">{{ __("Aucune pièce jointe pour l'instant.") }}</p>
-                @endif
+                @endforelse
 
-                <input type="file" wire:model="facture_upload" class="w-full border rounded px-3 py-2 mt-2 text-sm">
+                <x-champ-fichier model="factures_upload" accept="image/*,.pdf" multiple class="mt-3" />
                 <p class="text-xs text-gray-400 mt-1">
-                    {{ __("JPG, PNG ou PDF, 5 Mo au plus. Un nouvel envoi remplace la pièce affichée ; l'ancienne reste archivée.") }}
+                    {{ __("JPG, PNG ou PDF, 5 Mo au plus par fichier, dix au plus. Les nouveaux s'ajoutent à ceux déjà là.") }}
                 </p>
-                <div wire:loading wire:target="facture_upload" class="text-xs text-gray-500 mt-1">{{ __("Envoi en cours...") }}</div>
-                @error('facture_upload') <span class="text-red-600 text-sm">{{ $message }}</span> @enderror
+                <div wire:loading wire:target="factures_upload" class="text-xs text-gray-500 mt-1">{{ __("Envoi en cours...") }}</div>
+                @error('factures_upload') <span class="text-red-600 text-sm">{{ $message }}</span> @enderror
+                @error('factures_upload.*') <span class="text-red-600 text-sm">{{ $message }}</span> @enderror
             </div>
         </div>
 
@@ -148,7 +158,7 @@
 
         <div class="flex items-center gap-3">
             <button type="submit"
-                    wire:loading.attr="disabled" wire:target="enregistrer,facture_upload"
+                    wire:loading.attr="disabled" wire:target="enregistrer,factures_upload"
                     class="bg-primaire-700 text-white rounded-champ px-5 py-2.5 hover:bg-primaire-800 disabled:opacity-50">
                 {{ __("Enregistrer la correction") }}
             </button>

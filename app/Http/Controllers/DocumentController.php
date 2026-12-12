@@ -35,10 +35,16 @@ class DocumentController extends Controller
 
         abort_unless(Storage::disk(Document::DISQUE)->exists($chemin), 404);
 
+        // Le nom d'origine quand le porteur l'a gardé, le nom de stockage
+        // sinon. Les colonnes `_path` ne retiennent que le second, une suite
+        // de caractères tirée au hasard ; les pièces d'achat, elles, gardent
+        // celui que la personne a déposé.
+        $nom = filled($porteur->nom_fichier ?? null) ? $porteur->nom_fichier : basename($chemin);
+
         // Affiché dans l'onglet plutôt que téléchargé : on relit une pièce
         // d'identité pour vérifier une saisie, on ne la classe pas.
-        return Storage::disk(Document::DISQUE)->response($chemin, basename($chemin), [
-            'Content-Disposition' => 'inline; filename="' . basename($chemin) . '"',
+        return Storage::disk(Document::DISQUE)->response($chemin, $nom, [
+            'Content-Disposition' => 'inline; filename="' . addslashes($nom) . '"',
         ]);
     }
 

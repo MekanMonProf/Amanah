@@ -1,4 +1,4 @@
-@props(['model', 'accept' => null])
+@props(['model', 'accept' => null, 'multiple' => false])
 
 {{--
     Champ de fichier traduisible.
@@ -9,6 +9,9 @@
     lecteurs d ecran) et on declenche la selection par un <label for>, dont le texte est
     le notre. Le nom du fichier choisi est affiche par Alpine, immediatement, sans
     attendre la fin du televersement.
+
+    Avec `multiple`, le meme champ accepte plusieurs fichiers d un coup et les
+    nomme tous : un achat regle en plusieurs envois a plusieurs recus.
 --}}
 
 @php
@@ -20,13 +23,14 @@
            id="{{ $identifiant }}"
            wire:model="{{ $model }}"
            @if ($accept) accept="{{ $accept }}" @endif
+           @if ($multiple) multiple @endif
            class="sr-only"
-           x-on:change="nom = $event.target.files.length ? $event.target.files[0].name : ''">
+           x-on:change="nom = [...$event.target.files].map(f => f.name).join(', ')">
 
     <div class="flex items-center gap-3">
         <label for="{{ $identifiant }}"
                class="cursor-pointer text-sm text-gray-700 border border-gray-300 rounded-champ px-4 py-2 hover:bg-gray-50 whitespace-nowrap">
-            {{ __("Choisir un fichier") }}
+            {{ $multiple ? __("Choisir des fichiers") : __("Choisir un fichier") }}
         </label>
         <span class="text-sm text-gray-500 truncate" x-text="nom || aucun"></span>
     </div>

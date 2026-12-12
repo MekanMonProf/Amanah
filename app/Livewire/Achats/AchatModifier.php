@@ -51,7 +51,12 @@ class AchatModifier extends Component
 
     public string $observations = '';
 
-    public $facture_upload = null;
+    /**
+     * Les recus a joindre en plus de ceux deja la.
+     *
+     * @var array<int, \Livewire\Features\SupportFileUploads\TemporaryUploadedFile>
+     */
+    public array $factures_upload = [];
 
     /** La personne honorée par un présent, et son lien avec le donateur. */
     public string $present_pour = '';
@@ -102,6 +107,31 @@ class AchatModifier extends Component
         }
 
         return $modes;
+    }
+
+    /**
+     * Retire un recu. Le fichier part avec la ligne — voir PieceAchat.
+     *
+     * Une piece jointe n'est pas un fait comptable : la supprimer n'est pas
+     * du meme ordre qu'annuler l'achat, et ne demande donc pas de motif.
+     */
+    public function retirerPiece(int $pieceId): void
+    {
+        $this->autoriser();
+
+        $piece = $this->achat->pieces()->findOrFail($pieceId);
+        $nom = $piece->nom_fichier;
+        $piece->delete();
+
+        \App\Models\AuditLog::enregistrer(
+            action: 'modification',
+            entite: 'achat',
+            entiteId: $this->achat->id,
+            avant: ['numero_achat' => $this->achat->numero_achat, 'piece' => $nom],
+            apres: ['piece' => null],
+        );
+
+        $this->achat->unsetRelation('pieces');
     }
 
     /** Le motif de l'annulation, saisi dans le bloc du bas. */
@@ -161,7 +191,8 @@ class AchatModifier extends Component
             'mode_paiement' => ['nullable', Rule::in($this->modesProposes)],
             'reference_facture' => ['nullable', 'string', 'max:100'],
             'observations' => ['nullable', 'string', 'max:1000'],
-            'facture_upload' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:5120'],
+            'factures_upload' => ['nullable', 'array', 'max:10'],
+            'factures_upload.*' => ['file', 'mimes:jpg,jpeg,png,pdf', 'max:5120'],
             'present_pour' => ['nullable', 'string', 'max:150'],
             'lien_avec_donateur' => ['nullable', 'string', 'max:100'],
         ];
@@ -209,14 +240,12 @@ class AchatModifier extends Component
             $modifications['lien_avec_donateur'] = trim($this->lien_avec_donateur) ?: null;
         }
 
-        // La nouvelle facture remplace l'ancienne à l'écran, mais l'ancien
-        // fichier reste sur le disque : une attestation déjà remise peut en
-        // porter la référence.
-        if ($this->facture_upload) {
-            $modifications['photo_facture_path'] = $this->facture_upload->store('factures-achats', 'local');
-        }
-
         $this->achat->update($modifications);
+
+        // Les recus s'ajoutent, ils ne se remplacent pas : un achat regle en
+        // plusieurs envois accumule ses pieces.
+        \App\Support\PiecesJointes::attacher($this->achat, $this->factures_upload, \Illuminate\Support\Facades\Auth::id());
+        $this->factures_upload = [];
 
         $apres = $this->achat->only($suivis);
 

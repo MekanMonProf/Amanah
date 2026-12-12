@@ -187,7 +187,9 @@ class CompteInvestissement extends Model
     {
         do {
             $numero = $prefixe . '-' . now()->format('YmdHis') . '-' . $this->id . '-' . random_int(100, 999);
-        } while (AchatAction::where('numero_achat', $numero)->exists());
+            // Sans withoutGlobalScopes, un numero deja porte par un achat
+            // annule passerait pour libre.
+        } while (AchatAction::withoutGlobalScopes()->where('numero_achat', $numero)->exists());
 
         return $numero;
     }

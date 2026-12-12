@@ -19,6 +19,26 @@
     Saisissez la date réelle de l'achat, pas celle de la saisie.
 </p>
 
+<h3>Joindre les reçus</h3>
+
+<p>
+    Un achat accepte <strong>plusieurs reçus</strong> — jusqu'à dix, 5 Mo chacun. Une
+    souscription réglée en deux virements Wave et un complément en espèces porte ses
+    trois pièces, et non la dernière seulement.
+</p>
+
+<p>
+    Ils se joignent à la saisie, et s'ajoutent ensuite par <strong>Corriger</strong>,
+    sur la ligne de l'achat : les nouveaux viennent s'ajouter à ceux déjà là, ils ne
+    les remplacent pas. Chacun se retire d'un clic, sous son nom.
+</p>
+
+<p class="note">
+    <strong>Le nom du fichier déposé est conservé.</strong> Un reçu se rouvre et se
+    télécharge sous le nom que vous lui connaissez, et non sous une suite de
+    caractères tirée au hasard comme c'était le cas jusqu'ici.
+</p>
+
 <h2>Compléter un solde</h2>
 
 <p>

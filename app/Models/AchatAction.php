@@ -65,6 +65,12 @@ class AchatAction extends Model
         return $this->belongsTo(Investisseur::class, 'present_pour_investisseur_id');
     }
 
+    /** Les reçus joints, du plus ancien au plus récent. */
+    public function pieces()
+    {
+        return $this->hasMany(PieceAchat::class, 'achat_id')->orderBy('id');
+    }
+
     /** Le mois à partir duquel cet achat pèse sur les dividendes. */
     public function moisConcerne(): \Illuminate\Support\Carbon
     {

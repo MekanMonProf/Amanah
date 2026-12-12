@@ -54,7 +54,7 @@ class AchatsHistorique extends Component
         // numéros. La portée globale les écarte partout où l'on compte, et on
         // la lève ici seulement.
         $query = $this->compte->achats()->withoutGlobalScopes()
-            ->with('offertPar', 'compte.investisseur', 'annulePar');
+            ->with('offertPar', 'compte.investisseur', 'annulePar', 'pieces');
 
         if ($this->recherche) {
             $query->where(function ($q) {

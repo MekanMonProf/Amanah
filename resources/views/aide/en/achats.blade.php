@@ -19,6 +19,27 @@
     date of the purchase, not the date of data entry.
 </p>
 
+<h3>Attaching receipts</h3>
+
+<p>
+    A purchase accepts <strong>several receipts</strong> — up to ten, 5 MB each. A
+    subscription settled by two Wave transfers and a cash top-up carries all three
+    documents, not only the last one.
+</p>
+
+<p>
+    They are attached when recording the purchase, and added later through
+    <strong>Correct</strong>, on the purchase's row: new ones are added to those
+    already there, they do not replace them. Each is removed with one click, under
+    its name.
+</p>
+
+<p class="note">
+    <strong>The uploaded file's name is kept.</strong> A receipt reopens and
+    downloads under the name you know it by, not under a random string of characters
+    as was the case until now.
+</p>
+
 <h2>Topping up a balance</h2>
 
 <p>

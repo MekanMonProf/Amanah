@@ -109,7 +109,10 @@ class RadiationCreate extends Component
             $cheminPiece = $this->piece_justificative_upload->store('radiations', 'local');
         }
 
-        $dernierNumero = Radiation::max('id') + 1;
+        // withoutGlobalScopes : une radiation annulee reste en base et garde
+        // son numero. L'ecarter du calcul ferait reattribuer un numero deja
+        // pris, et la contrainte d'unicite rejetterait la saisie.
+        $dernierNumero = Radiation::withoutGlobalScopes()->max('id') + 1;
         $montant = $this->nombre_actions_radiees * $this->prix_unitaire;
 
         $radiation = $this->compte->radiations()->create([

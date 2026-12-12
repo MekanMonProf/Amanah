@@ -57,7 +57,7 @@ class AchatCorrectionTest extends TestCase
         // ont écrit a survécu au rollBack ci-dessus. L'ordre compte — les clés
         // étrangères sont en RESTRICT, un dossier ne s'effface pas avant ses
         // comptes.
-        $ordre = ['audit_logs', 'achats_actions', 'comptes_investissement', 'investisseurs', 'gestionnaires', 'users'];
+        $ordre = ['audit_logs', 'pieces_achat', 'achats_actions', 'comptes_investissement', 'investisseurs', 'gestionnaires', 'users'];
 
         foreach ($ordre as $table) {
             if ($ids = $this->aEffacer[$table] ?? null) {
@@ -287,11 +287,18 @@ class AchatCorrectionTest extends TestCase
         $this->assertNull($relu->lien_avec_donateur);
     }
 
-    public function test_l_ecran_montre_les_faits_figes_et_la_piece_deja_jointe(): void
+    public function test_l_ecran_montre_les_faits_figes_et_les_pieces_deja_jointes(): void
     {
-        [$achat, $personnel] = $this->achatOrdinaire([
-            'photo_facture_path' => 'factures-achats/essai-correction.pdf',
-        ]);
+        [$achat, $personnel] = $this->achatOrdinaire();
+
+        // Les reçus sont des lignes depuis qu'un achat peut en porter
+        // plusieurs — voir PieceAchat. L'écran les nomme tous.
+        $pieces = \App\Support\PiecesJointes::attacher($achat, [
+            \Illuminate\Http\UploadedFile::fake()->create('wave-premier.pdf', 20),
+            \Illuminate\Http\UploadedFile::fake()->create('wave-second.pdf', 30),
+        ], null);
+
+        $this->aEffacer['pieces_achat'] = $pieces->pluck('id')->all();
 
         Livewire::actingAs($personnel)
             ->test(AchatModifier::class, ['achat' => $achat])
@@ -300,8 +307,9 @@ class AchatCorrectionTest extends TestCase
             // espace fine insécable, qu'une chaîne écrite à la main rate.
             ->assertSee(\App\Support\Montant::format(100000), false)
             ->assertSee(\App\Support\Montant::format(4))
-            ->assertSee('Pièce actuelle :')
-            ->assertSee(\App\Support\Document::lien($achat, 'photo_facture_path'), false);
+            ->assertSee('wave-premier.pdf')
+            ->assertSee('wave-second.pdf')
+            ->assertSee(\App\Support\Document::lien($pieces[0], 'fichier_path'), false);
     }
 
     public function test_un_mode_de_paiement_inconnu_est_refuse(): void

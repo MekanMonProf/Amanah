@@ -56,6 +56,14 @@
 
 <h2>Granting portal access</h2>
 
+<p class="note">
+    <strong>A waiting request announces itself.</strong> When an investor can no
+    longer sign in, they file a request from the login screen. A number then appears
+    on <strong>Investors</strong> in the menu, and a banner at the top of the list
+    offers to show only the files concerned. A manager counts only their own
+    portfolio. The number drops as soon as access is reopened.
+</p>
+
 <p>
     On the file, <strong>Create investor portal access</strong> opens a sign-in
     account for the investor. The application generates a temporary password, shows it

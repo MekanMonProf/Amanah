@@ -2,6 +2,25 @@
     {{-- Le surtitre, le titre et le sous-titre forment un bloc : laisses freres
          dans le flex, ils se repartissaient sur la largeur et le titre partait
          au milieu de l ecran, loin du surtitre qui l annonce. --}}
+    {{-- Ce qui attend quelqu'un. En or : c'est la couleur de ce qui demande
+         un geste, et le bandeau disparait des que le filtre est pose. --}}
+    @if ($demandesEnAttente > 0 && $filtreAcces !== 'demande')
+        <div class="mb-6 flex flex-col gap-3 rounded-carte border border-or-100 bg-or-50 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+                <p class="text-sm font-semibold text-gray-800">
+                    {{ __(":nombre investisseur(s) attendent un nouvel accès", ['nombre' => $demandesEnAttente]) }}
+                </p>
+                <p class="text-sm text-gray-600">
+                    {{ __("Ils ne parviennent plus à se connecter au portail. Rouvrez leur accès depuis leur dossier.") }}
+                </p>
+            </div>
+            <button type="button" wire:click="$set('filtreAcces', 'demande')"
+                    class="rounded-champ bg-gray-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-gray-800 whitespace-nowrap">
+                {{ __("Les afficher") }}
+            </button>
+        </div>
+    @endif
+
     <div class="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-3 mb-6">
         <div>
             <x-surtitre>{{ __('Gestion') }}</x-surtitre>

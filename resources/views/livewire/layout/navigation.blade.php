@@ -108,10 +108,15 @@ new class extends Component
                         {{-- La pastille reste visible barre repliée : c'est justement
                              là qu'elle doit attirer l'œil, l'intitulé ayant disparu. --}}
                         @if (($entree['pastille'] ?? 0) > 0)
+                            {{-- Chaque entrée dit ce que son chiffre compte :
+                                 « nouveaux documents » et « demandes en attente »
+                                 n'appellent pas le même geste. La forme en ligne
+                                 de @php est celle que ce fichier emploie déjà. --}}
+                            @php($annonce = __($entree['pastilleLibelle'] ?? ':nombre en attente', ['nombre' => $entree['pastille']]))
                             <span class="ms-auto inline-flex min-w-5 shrink-0 items-center justify-center rounded-full bg-or-500 px-1.5 py-0.5 text-xs font-semibold text-nuit-900"
-                                  title="{{ __(':nombre nouveau(x) depuis votre dernier passage', ['nombre' => $entree['pastille']]) }}">
-                                {{ $entree['pastille'] }}
-                                <span class="sr-only">{{ __("nouveau(x)") }}</span>
+                                  title="{{ $annonce }}">
+                                <span aria-hidden="true">{{ $entree['pastille'] }}</span>
+                                <span class="sr-only">{{ $annonce }}</span>
                             </span>
                         @endif
                     </a>

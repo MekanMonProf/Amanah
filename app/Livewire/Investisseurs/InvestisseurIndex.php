@@ -231,6 +231,12 @@ class InvestisseurIndex extends Component
             'gestionnaires' => Auth::user()->role !== 'gestionnaire'
                 ? Gestionnaire::avecCompte()->with('user')->where('actif', true)->get()
                 : collect(),
+            // La pastille du menu amene ici : il faut y trouver de quoi agir,
+            // sans quoi elle ne fait que signaler un travail qu'on cherche
+            // ensuite a la main.
+            'demandesEnAttente' => \App\Models\DemandeAcces::enAttente()
+                ->pourLUtilisateur(Auth::user())
+                ->count(),
         ]);
     }
 }

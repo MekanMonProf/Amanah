@@ -57,6 +57,15 @@
 
 <h2>Donner l'accès au portail</h2>
 
+<p class="note">
+    <strong>Une demande en attente se signale d'elle-même.</strong> Quand un
+    investisseur ne parvient plus à se connecter, il dépose une demande depuis l'écran
+    de connexion. Un chiffre apparaît alors sur <strong>Investisseurs</strong> dans le
+    menu, et un bandeau en haut de la liste propose de n'afficher que les dossiers
+    concernés. Un gestionnaire ne compte que son portefeuille. Le chiffre tombe dès
+    que l'accès est rouvert.
+</p>
+
 <p>
     Sur la fiche, <strong>Créer un accès au portail investisseur</strong> ouvre un
     compte de connexion à l'investisseur. L'application génère un mot de passe

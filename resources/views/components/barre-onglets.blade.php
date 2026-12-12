@@ -31,8 +31,8 @@
                         <x-icone :nom="$entree['icone']" class="h-6 w-6 shrink-0" />
                         @if (($entree['pastille'] ?? 0) > 0)
                             <span class="absolute -end-2 -top-1 inline-flex min-w-4 items-center justify-center rounded-full bg-or-500 px-1 text-[10px] font-semibold leading-4 text-nuit-900">
-                                {{ $entree['pastille'] }}
-                                <span class="sr-only">{{ __("nouveau(x)") }}</span>
+                                <span aria-hidden="true">{{ $entree['pastille'] }}</span>
+                                <span class="sr-only">{{ __($entree['pastilleLibelle'] ?? ':nombre en attente', ['nombre' => $entree['pastille']]) }}</span>
                             </span>
                         @endif
                     </span>

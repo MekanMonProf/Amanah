@@ -130,7 +130,20 @@ class Navigation
             [
                 'libelle' => 'Gestion',
                 'entrees' => [
-                    self::entree('Investisseurs', 'investisseurs.index', ['investisseurs.*', 'achats.*', 'comptes.*', 'radiations.*', 'dons.*'], 'investisseurs', 'investisseurs', null, 'Dossiers'),
+                    self::entree(
+                        'Investisseurs', 'investisseurs.index',
+                        ['investisseurs.*', 'achats.*', 'comptes.*', 'radiations.*', 'dons.*'],
+                        'investisseurs', 'investisseurs', null, 'Dossiers',
+                        // Un investisseur qui ne parvient plus a se connecter
+                        // depose une demande, et attend. Elle ne se voyait
+                        // qu'au tableau de bord, pour qui pensait a y passer :
+                        // la pastille la porte jusqu'au menu. Un gestionnaire
+                        // ne compte que son portefeuille, comme partout.
+                        pastille: fn (User $utilisateur) => \App\Models\DemandeAcces::enAttente()
+                            ->pourLUtilisateur($utilisateur)
+                            ->count(),
+                        pastilleLibelle: ":nombre demande(s) d'accès en attente",
+                    ),
                     self::entree('Gestionnaires', 'gestionnaires.index', ['gestionnaires.*'], 'gestionnaires', 'gestionnaires', null, 'Gestion.'),
                 ],
             ],
@@ -147,7 +160,15 @@ class Navigation
                     self::entree('Exports', 'exports.index', ['exports.index'], 'exports', 'exports'),
                     self::entree('Import', 'import.index', ['import.*'], 'import', 'import'),
                     self::entree("Journal d'audit", 'audit.index', ['audit.*'], 'audit', 'audit', null, 'Journal'),
-                    self::entree('Paramétrage', 'parametrage.index', ['parametrage.*'], 'parametrage', 'parametrage', null, 'Réglages'),
+                    self::entree(
+                        'Paramétrage', 'parametrage.index', ['parametrage.*'],
+                        'parametrage', 'parametrage', null, 'Réglages',
+                        // Les demandes de support arrivent dans l'onglet « Aide
+                        // et support », trois clics plus loin : sans ce compte,
+                        // une question pouvait y dormir des semaines.
+                        pastille: fn (User $utilisateur) => \App\Models\DemandeSupport::where('statut', '!=', 'traitee')->count(),
+                        pastilleLibelle: ':nombre demande(s) de support à traiter',
+                    ),
                 ],
             ],
             [
@@ -172,6 +193,7 @@ class Navigation
                         // Aucun canal ne part vers les actionnaires : la nouvelle
                         // se signale là où ils viennent.
                         pastille: fn (User $utilisateur) => \App\Models\DocumentOfficiel::nouveauxPour($utilisateur),
+                        pastilleLibelle: ':nombre nouveau(x) depuis votre dernier passage',
                     ),
                 ],
             ],
@@ -200,9 +222,15 @@ class Navigation
      *                                    case fait un cinquième de l'écran : un
      *                                    intitulé coupé en son milieu ne se lit pas.
      */
-    private static function entree(string $libelle, string $route, array $motifs, string $icone, ?string $module, ?string $roleReserve = null, ?string $libelleCourt = null, bool $pourTous = false, ?callable $pastille = null): array
+    /**
+     * @param  string|null  $pastilleLibelle  la phrase que la pastille annonce,
+     *   avec :nombre. Chaque entree a la sienne : « trois nouveaux documents »
+     *   et « trois demandes en attente » ne disent pas la meme chose, et c'est
+     *   cette phrase que lit une personne au lecteur d'ecran.
+     */
+    private static function entree(string $libelle, string $route, array $motifs, string $icone, ?string $module, ?string $roleReserve = null, ?string $libelleCourt = null, bool $pourTous = false, ?callable $pastille = null, ?string $pastilleLibelle = null): array
     {
-        return compact('libelle', 'route', 'motifs', 'icone', 'module', 'roleReserve', 'libelleCourt', 'pourTous', 'pastille');
+        return compact('libelle', 'route', 'motifs', 'icone', 'module', 'roleReserve', 'libelleCourt', 'pourTous', 'pastille', 'pastilleLibelle');
     }
 
     /** Retire les entrées inaccessibles, puis les groupes devenus vides. */

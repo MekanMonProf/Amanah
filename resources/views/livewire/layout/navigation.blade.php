@@ -93,7 +93,7 @@ new class extends Component
 
                 @foreach ($groupe['entrees'] as $entree)
                     @php($actif = \App\Support\Navigation::estActive($entree))
-                    <a href="{{ route($entree['route']) }}" wire:navigate
+                    <a href="{{ route($entree['route'], $entree['parametres'] ?? []) }}" wire:navigate
                        @class([
                            'lien-nav group flex items-center gap-3 rounded-champ px-3 py-2 text-sm transition',
                            'bg-primaire-600 font-semibold text-white shadow-sm' => $actif,

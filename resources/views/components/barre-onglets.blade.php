@@ -21,7 +21,7 @@
         <div class="flex items-stretch justify-around">
             @foreach ($onglets['entrees'] as $entree)
                 @php($active = \App\Support\Navigation::estActive($entree))
-                <a href="{{ route($entree['route']) }}" wire:navigate
+                <a href="{{ route($entree['route'], $entree['parametres'] ?? []) }}" wire:navigate
                    @if ($active) aria-current="page" @endif
                    class="flex min-w-0 flex-1 flex-col items-center gap-1 px-1 py-2 text-center {{ $active ? 'text-primaire-700' : 'text-gray-500 hover:text-gray-700' }}">
                     {{-- La pastille se pose sur l'icône : une case d'onglet fait un

@@ -168,6 +168,10 @@ class Navigation
                         // une question pouvait y dormir des semaines.
                         pastille: fn (User $utilisateur) => \App\Models\DemandeSupport::where('statut', '!=', 'traitee')->count(),
                         pastilleLibelle: ':nombre demande(s) de support à traiter',
+                        // Les demandes vivent dans l'onglet « Aide et support ».
+                        // Y mener directement evite de chercher, parmi six
+                        // onglets, lequel portait le chiffre.
+                        parametres: ['onglet' => 'aide'],
                     ),
                 ],
             ],
@@ -228,9 +232,9 @@ class Navigation
      *   et « trois demandes en attente » ne disent pas la meme chose, et c'est
      *   cette phrase que lit une personne au lecteur d'ecran.
      */
-    private static function entree(string $libelle, string $route, array $motifs, string $icone, ?string $module, ?string $roleReserve = null, ?string $libelleCourt = null, bool $pourTous = false, ?callable $pastille = null, ?string $pastilleLibelle = null): array
+    private static function entree(string $libelle, string $route, array $motifs, string $icone, ?string $module, ?string $roleReserve = null, ?string $libelleCourt = null, bool $pourTous = false, ?callable $pastille = null, ?string $pastilleLibelle = null, array $parametres = []): array
     {
-        return compact('libelle', 'route', 'motifs', 'icone', 'module', 'roleReserve', 'libelleCourt', 'pourTous', 'pastille', 'pastilleLibelle');
+        return compact('libelle', 'route', 'motifs', 'icone', 'module', 'roleReserve', 'libelleCourt', 'pourTous', 'pastille', 'pastilleLibelle', 'parametres');
     }
 
     /** Retire les entrées inaccessibles, puis les groupes devenus vides. */

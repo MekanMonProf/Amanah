@@ -39,8 +39,16 @@
             {{ __("La société") }}
         </button>
         <button type="button" wire:click="changerOnglet('aide')"
-                class="px-4 py-2 text-sm -mb-px border-b-2 {{ $onglet === 'aide' ? 'border-primaire-600 text-primaire-700 font-medium' : 'border-transparent text-gray-500 hover:text-gray-700' }}">
+                class="inline-flex items-center gap-2 px-4 py-2 text-sm -mb-px border-b-2 {{ $onglet === 'aide' ? 'border-primaire-600 text-primaire-700 font-medium' : 'border-transparent text-gray-500 hover:text-gray-700' }}">
             {{ __("Aide et support") }}
+            {{-- Le meme chiffre que le menu, pose sur l'onglet qui le porte :
+                 une pastille qui annonce un travail doit dire ou il est. --}}
+            @if ($demandesSupportOuvertes > 0)
+                <span class="inline-flex min-w-5 items-center justify-center rounded-full bg-or-500 px-1.5 py-0.5 text-xs font-semibold text-nuit-900">
+                    <span aria-hidden="true">{{ $demandesSupportOuvertes }}</span>
+                    <span class="sr-only">{{ __(':nombre demande(s) de support à traiter', ['nombre' => $demandesSupportOuvertes]) }}</span>
+                </span>
+            @endif
         </button>
     </div>
 

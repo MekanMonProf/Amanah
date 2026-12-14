@@ -146,6 +146,41 @@ class PastilleDemandesTest extends TestCase
             ->assertDontSee('Les afficher');
     }
 
+    /**
+     * Le reproche fait à la première version : la pastille annonçait un
+     * travail sans dire où il était. Six onglets au paramétrage, et aucun ne
+     * portait le chiffre.
+     */
+    public function test_la_pastille_du_parametrage_mene_a_l_onglet_qui_la_porte(): void
+    {
+        $administrateur = $this->utilisateur('administrateur');
+
+        foreach (Navigation::groupes($administrateur) as $groupe) {
+            foreach ($groupe['entrees'] as $entree) {
+                if ($entree['libelle'] === 'Paramétrage') {
+                    $this->assertSame(['onglet' => 'aide'], $entree['parametres'] ?? []);
+
+                    return;
+                }
+            }
+        }
+
+        $this->fail("L'entrée « Paramétrage » est absente du menu.");
+    }
+
+    public function test_l_onglet_aide_porte_le_meme_chiffre(): void
+    {
+        $administrateur = $this->utilisateur('administrateur');
+
+        $this->demandeSupport($administrateur, 'nouvelle');
+        $attendu = DemandeSupport::where('statut', '!=', 'traitee')->count();
+
+        $this->actingAs($administrateur)
+            ->get(route('parametrage.index', ['onglet' => 'aide']))
+            ->assertOk()
+            ->assertSee(__(':nombre demande(s) de support à traiter', ['nombre' => $attendu]));
+    }
+
     // ---- Les pièces du décor ----------------------------------------------
 
     /** Le nombre que la barre latérale afficherait sur cette entrée. */

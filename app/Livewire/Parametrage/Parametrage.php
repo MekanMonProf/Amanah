@@ -29,6 +29,13 @@ class Parametrage extends Component
     {
         Droits::exiger(Modules::MODULE_VERROU, Modules::ECRITURE);
 
+        // La pastille du menu doit atterrir sur l'onglet qui la porte, et non
+        // sur le premier venu : sinon elle annonce un travail sans dire ou il
+        // est. Meme procede que la liste des investisseurs avec ?acces=.
+        if ($demande = request()->query('onglet')) {
+            $this->changerOnglet((string) $demande);
+        }
+
         $this->chargerGrille();
     }
 
@@ -128,6 +135,9 @@ class Parametrage extends Component
         return view('livewire.parametrage.parametrage', [
             'modules' => Modules::CATALOGUE,
             'roles' => Modules::ROLES,
+            // La pastille du menu s'arretait ici, devant six onglets, sans dire
+            // lequel la portait. Elle descend jusqu'a celui qui attend.
+            'demandesSupportOuvertes' => \App\Models\DemandeSupport::where('statut', '!=', 'traitee')->count(),
         ]);
     }
 }

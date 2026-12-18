@@ -30,6 +30,14 @@ class Annulation
      */
     public static function achat(AchatAction $achat, string $motif, ?int $userId): void
     {
+        // Le rachat par le Waqf suit sa radiation : l'annuler seul laisserait
+        // des actions radiées que personne n'a reprises, contre la règle.
+        if ($achat->estUnRachat()) {
+            throw ValidationException::withMessages([
+                'motif' => __("Ce rachat par le Waqf suit la radiation :numero : c'est elle qu'il faut annuler, et le rachat partira avec elle.", ['numero' => $achat->radiation?->numero_radiation]),
+            ]);
+        }
+
         self::verifier($achat, $motif);
 
         DB::transaction(function () use ($achat, $motif, $userId) {
@@ -98,7 +106,35 @@ class Annulation
             ]);
         }
 
-        DB::transaction(function () use ($radiation, $motif, $userId) {
+        // Le rachat par le Waqf part avec la radiation. Il porte sur un mois
+        // plus tardif, dans la catégorie waqf : s'il a déjà servi au dividende
+        // du Waqf, la radiation ne peut plus être reprise non plus.
+        $rachat = $radiation->rachat;
+
+        if ($rachat && ($verrou = $rachat->raisonDuVerrou())) {
+            throw ValidationException::withMessages([
+                'motif' => __("Le rachat :numero par le Waqf ne peut plus être repris : :raison", ['numero' => $rachat->numero_achat, 'raison' => $verrou]),
+            ]);
+        }
+
+        DB::transaction(function () use ($radiation, $motif, $userId, $rachat) {
+            if ($rachat) {
+                // En français, comme tout motif saisi : il est rangé en base,
+                // pas traduit à l'affichage.
+                $rachat->forceFill(self::marque(
+                    'Radiation ' . $radiation->numero_radiation . ' annulée : ' . trim($motif),
+                    $userId,
+                ))->save();
+
+                AuditLog::enregistrer(
+                    action: 'annulation',
+                    entite: 'achat',
+                    entiteId: $rachat->id,
+                    avant: ['numero_achat' => $rachat->numero_achat, 'nombre_actions' => (int) $rachat->nombre_actions],
+                    apres: ['annule_le' => $rachat->annule_le?->toDateTimeString(), 'radiation' => $radiation->numero_radiation],
+                );
+            }
+
             $entree = EcritureCompteFinancier::where('reference_type', 'radiations')
                 ->where('reference_id', $radiation->id)
                 ->where('type_ecriture', 'radiation')

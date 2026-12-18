@@ -27,6 +27,7 @@ class Libelles
         'rajout' => 'Rajout',
         'complement' => 'Complément',
         'present' => 'Présent',
+        'rachat' => 'Rachat par le Waqf',
     ];
 
     private const TYPES_PRESENT = [

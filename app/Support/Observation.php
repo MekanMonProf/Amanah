@@ -64,6 +64,10 @@ class Observation
     public const VERSEMENT_SUCCESSION_REF = 'Versement succession de :defunt — au mandataire :mandataire — :mode (réf. :reference)';
     public const LIQUIDATION_RADIATION = 'Liquidation dans le cadre du règlement de succession de :defunt';
 
+    // --- Rachat par le Waqf ---
+    /** L'achat par lequel le Waqf reprend les actions d'une radiation. */
+    public const RACHAT_RADIATION = 'Rachat des actions radiées :numero — :investisseur';
+
     // --- Annulations ---
     /**
      * L'argent sorti du solde pour un achat qu'on annule y revient. Le type

@@ -141,7 +141,11 @@ class RadiationCreate extends Component
             userId: Auth::id(),
         );
 
-        session()->flash('succes', "Radiation {$radiation->numero_radiation} enregistrée : {$this->nombre_actions_radiees} action(s), {$montant} CFA crédités en attente de versement.");
+        // Règle de gestion du 18/12/2026 : le Waqf rachète toute action radiée.
+        $rachat = \App\Support\RachatParLeWaqf::pour($radiation, Auth::id());
+
+        session()->flash('succes', "Radiation {$radiation->numero_radiation} enregistrée : {$this->nombre_actions_radiees} action(s), {$montant} CFA crédités en attente de versement."
+            . ($rachat ? " Rachat par le Waqf {$rachat->numero_achat} au {$rachat->date_achat->format('d/m/Y')}." : ''));
 
         \App\Models\AuditLog::enregistrer(
             action: 'creation',

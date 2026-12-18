@@ -53,6 +53,11 @@ class ChangementDeCategorie
             return __("Un présent est toujours versé au compte waqf du Waqf caritatif : sa catégorie ne se change pas.");
         }
 
+        // Le rachat d'une radiation va au compte waqf du Waqf par règle.
+        if ($achat->estUnRachat()) {
+            return __("Un rachat de radiation est toujours porté au compte waqf du Waqf Dolel Xamxam : sa catégorie ne se change pas.");
+        }
+
         // Un réinvestissement est payé par les dividendes de son propre compte :
         // le déplacer couperait les actions de l'argent qui les a achetées.
         if ($achat->type_achat === 'benefice') {

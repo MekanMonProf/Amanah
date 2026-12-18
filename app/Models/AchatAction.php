@@ -19,6 +19,7 @@ class AchatAction extends Model
         'offert_par_investisseur_id', 'type_present', 'present_pour', 'lien_avec_donateur', 'present_pour_investisseur_id',
         'observation_cle', 'observation_parametres',
         'annule_le', 'annule_par', 'motif_annulation',
+        'radiation_id',
     ];
 
     protected $casts = [
@@ -120,6 +121,21 @@ class AchatAction extends Model
     public function estUnReinvestissement(): bool
     {
         return $this->type_achat === 'benefice';
+    }
+
+    /**
+     * Le rachat par le Waqf des actions d'une radiation — voir
+     * App\Support\RachatParLeWaqf. Il n'a pas de vie propre : il naît de la
+     * radiation, et ne s'annule qu'avec elle.
+     */
+    public function estUnRachat(): bool
+    {
+        return $this->type_achat === 'rachat';
+    }
+
+    public function radiation()
+    {
+        return $this->belongsTo(Radiation::class, 'radiation_id')->withoutGlobalScopes();
     }
 
     public function estEnMemoire(): bool

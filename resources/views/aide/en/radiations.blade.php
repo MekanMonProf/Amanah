@@ -24,6 +24,38 @@
     pending", on the dashboard.
 </p>
 
+<h2>Buyback by the Waqf</h2>
+
+<p>
+    Since 18/12/2026, <strong>every redeemed share is bought back by the Waqf Dolel
+    Xamxam</strong>. The application does it by itself when the redemption is
+    recorded, and when an estate is liquidated: a purchase of type
+    <strong>Buyback by the Waqf</strong> is added to account <strong>A0107-WAQF</strong>,
+    for the same number of shares and the same amount. Its number repeats the
+    redemption's, prefixed with <code>RACH-</code>: <code>RAD-00064</code> gives
+    <code>RACH-RAD-00064</code>.
+</p>
+
+<p>
+    The buyback is dated at the redemption <strong>plus the redemption period</strong>
+    (31 days today, set on the dividends page). While that period runs, the outgoing
+    investor still receives the dividend on the shares; the Waqf takes over the day it
+    ends. No month is paid twice, none is lost.
+</p>
+
+<p>
+    Paying the investor does not change: the capital still goes to their balance, then
+    is paid out. The buyback does not touch the Waqf's balance. In the redemptions
+    history, each line shows its buyback and its date.
+</p>
+
+<p class="note">
+    <strong>The buyback follows the redemption.</strong> It cannot be cancelled on its
+    own or change category: cancelling the redemption cancels it too. If the dividend
+    for the buyback month has already been distributed to the Waqf, the redemption can
+    no longer be cancelled either.
+</p>
+
 <h2>Paying the capital</h2>
 
 <p>

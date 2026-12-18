@@ -56,6 +56,12 @@ class Radiation extends Model
         return $this->belongsTo(CompteInvestissement::class, 'compte_id');
     }
 
+    /** Le rachat de ces actions par le Waqf, quand il a eu lieu. */
+    public function rachat()
+    {
+        return $this->hasOne(AchatAction::class, 'radiation_id');
+    }
+
     /** Le mois à partir duquel cette sortie pèse sur les dividendes. */
     public function moisConcerne(): \Illuminate\Support\Carbon
     {

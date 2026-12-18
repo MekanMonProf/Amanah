@@ -70,7 +70,7 @@ class Aide
         ],
         'radiations' => [
             'titre' => 'Radiations et versements',
-            'resume' => "Sortir un investisseur, lui verser son capital, attester le paiement.",
+            'resume' => "Sortir un investisseur, lui verser son capital, attester le paiement, le rachat par le Waqf.",
             'icone' => 'investisseurs',
             'public' => self::PUBLIC_EQUIPE,
         ],

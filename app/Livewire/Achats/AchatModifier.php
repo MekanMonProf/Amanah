@@ -146,11 +146,15 @@ class AchatModifier extends Component
     /** Tant que le mois n'est pas servi, l'achat se reprend entièrement. */
     public function getPeutAnnulerProperty(): bool
     {
-        return $this->achat->peutEtreAnnulee();
+        return ! $this->achat->estUnRachat() && $this->achat->peutEtreAnnulee();
     }
 
     public function getRaisonDuVerrouProperty(): ?string
     {
+        if ($this->achat->estUnRachat()) {
+            return __("Ce rachat par le Waqf suit la radiation :numero : c'est elle qu'il faut annuler, et le rachat partira avec elle.", ['numero' => $this->achat->radiation?->numero_radiation]);
+        }
+
         return $this->achat->raisonDuVerrou();
     }
 

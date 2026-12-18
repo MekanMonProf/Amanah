@@ -108,6 +108,9 @@
         @if ($this->peutAnnuler)
             <p class="text-sm text-gray-600 mb-4">
                 {{ __("Les actions reviendront au compte et le capital porté au solde en repartira.") }}
+                @if ($radiation->rachat)
+                    {{ __("Le rachat :numero par le Waqf sera annulé avec elle.", ['numero' => $radiation->rachat->numero_achat]) }}
+                @endif
             </p>
 
             @if (! $annulationOuverte)

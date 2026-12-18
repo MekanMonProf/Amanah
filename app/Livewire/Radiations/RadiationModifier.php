@@ -84,7 +84,7 @@ class RadiationModifier extends Component
 
     public function getPeutAnnulerProperty(): bool
     {
-        return $this->radiation->peutEtreAnnulee() && $this->montantVerse <= 0;
+        return $this->getRaisonDuVerrouProperty() === null;
     }
 
     /** Pourquoi l'annulation est fermée, en une phrase. */
@@ -92,6 +92,14 @@ class RadiationModifier extends Component
     {
         if ($verrou = $this->radiation->raisonDuVerrou()) {
             return $verrou;
+        }
+
+        // Le rachat par le Waqf porte sur un mois plus tardif : s'il a déjà
+        // servi au dividende du Waqf, la radiation ne se reprend plus.
+        $rachat = $this->radiation->rachat;
+
+        if ($rachat && ($verrouRachat = $rachat->raisonDuVerrou())) {
+            return __("Le rachat :numero par le Waqf ne peut plus être repris : :raison", ['numero' => $rachat->numero_achat, 'raison' => $verrouRachat]);
         }
 
         if ($this->montantVerse > 0) {

@@ -1,0 +1,206 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\AchatAction;
+use App\Models\CompteInvestissement;
+use App\Models\Gestionnaire;
+use App\Models\Investisseur;
+use App\Models\ParametreDividende;
+use App\Models\Radiation;
+use App\Models\User;
+use App\Support\Annulation;
+use App\Support\ChangementDeCategorie;
+use App\Support\RachatParLeWaqf;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\ValidationException;
+use Tests\TestCase;
+
+/**
+ * Règle de gestion du 18/12/2026 : toute action radiée est rachetée par le
+ * Waqf Dolel Xamxam, sur son compte waqf, une fois passé le délai pendant
+ * lequel l'investisseur sortant touche encore le dividende.
+ */
+class RachatParLeWaqfTest extends TestCase
+{
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        config([
+            'database.default' => 'mysql',
+            'database.connections.mysql.host' => '127.0.0.1',
+            'database.connections.mysql.database' => 'amanah_repetition',
+            'database.connections.mysql.username' => 'root',
+            'database.connections.mysql.password' => '',
+            'cache.default' => 'array',
+        ]);
+        DB::purge('mysql');
+        DB::beginTransaction();
+
+        ParametreDividende::actuel()->update(['delai_radiation_jours' => 31]);
+    }
+
+    protected function tearDown(): void
+    {
+        DB::rollBack();
+        parent::tearDown();
+    }
+
+    public function test_le_waqf_rachete_les_actions_radiees_sur_son_compte_waqf(): void
+    {
+        $compte = $this->compteAvecActions(20);
+        $waqf = Investisseur::waqfCaritatif()->compteOuCree('waqf');
+        $avant = $waqf->nombreActions();
+
+        $radiation = $this->radiation($compte, 8, '2027-03-10');
+        $rachat = RachatParLeWaqf::pour($radiation);
+
+        $this->assertNotNull($rachat);
+        $this->assertSame($waqf->id, (int) $rachat->compte_id);
+        $this->assertSame('rachat', $rachat->type_achat);
+        $this->assertSame(8, (int) $rachat->nombre_actions);
+        $this->assertSame((float) $radiation->montant_total, (float) $rachat->montant);
+        $this->assertSame('RACH-' . $radiation->numero_radiation, $rachat->numero_achat);
+        $this->assertSame('2027-04-10', $rachat->date_achat->toDateString(), 'Le rachat doit tomber 31 jours après la radiation.');
+        $this->assertSame($avant + 8, $waqf->fresh()->nombreActions());
+        $this->assertSame($rachat->id, $radiation->fresh()->rachat->id);
+    }
+
+    public function test_le_rachat_ne_se_cree_qu_une_fois(): void
+    {
+        $radiation = $this->radiation($this->compteAvecActions(10), 3, '2027-03-10');
+
+        $premier = RachatParLeWaqf::pour($radiation);
+        $second = RachatParLeWaqf::pour($radiation);
+
+        $this->assertSame($premier->id, $second->id);
+        $this->assertSame(1, AchatAction::withoutGlobalScopes()->where('radiation_id', $radiation->id)->count());
+    }
+
+    public function test_le_waqf_ne_se_rachete_pas_a_lui_meme(): void
+    {
+        $waqf = Investisseur::waqfCaritatif()->compteOuCree('waqf');
+        $radiation = $this->radiation($waqf, 1, '2027-03-10');
+
+        $this->assertNull(RachatParLeWaqf::pour($radiation));
+    }
+
+    /**
+     * Le cœur de la règle de date : l'investisseur sortant et le Waqf se
+     * relaient sans se recouvrir. Une radiation du 31 janvier compte encore
+     * pour l'investisseur en janvier et en février (délai de 31 jours) ; le
+     * Waqf prend la suite en mars.
+     */
+    public function test_aucun_mois_n_est_paye_deux_fois_ni_oublie(): void
+    {
+        $compte = $this->compteAvecActions(10);
+        $waqf = Investisseur::waqfCaritatif()->compteOuCree('waqf');
+
+        $avant = [];
+        foreach (['2027-01', '2027-02', '2027-03'] as $mois) {
+            $avant[$mois] = $waqf->nombreActionsAu(Carbon::parse($mois . '-01')->endOfMonth()->toDateString());
+        }
+
+        $radiation = $this->radiation($compte, 4, '2027-01-31');
+        RachatParLeWaqf::pour($radiation);
+
+        foreach (['2027-01', '2027-02', '2027-03'] as $mois) {
+            $periode = Carbon::parse($mois . '-01');
+            $investisseur = $compte->fresh()->actionsRetenuesPourDividende($periode, 31);
+            $leWaqf = $waqf->fresh()->nombreActionsAu($periode->copy()->endOfMonth()->toDateString()) - $avant[$mois];
+
+            $this->assertSame(10, $investisseur + $leWaqf, "En $mois, les 4 actions sont comptées " . ($investisseur + $leWaqf - 6) . ' fois.');
+        }
+    }
+
+    public function test_annuler_la_radiation_annule_son_rachat(): void
+    {
+        $radiation = $this->radiation($this->compteAvecActions(10), 3, '2027-03-10');
+        $rachat = RachatParLeWaqf::pour($radiation);
+
+        Annulation::radiation($radiation->fresh(), 'Saisie en double', $this->personnel()->id);
+
+        $this->assertNull(AchatAction::find($rachat->id), 'Le rachat aurait dû partir avec la radiation.');
+        $this->assertNotNull(AchatAction::avecAnnulees()->find($rachat->id)->annule_le);
+    }
+
+    public function test_le_rachat_ne_s_annule_pas_seul_ni_ne_change_de_categorie(): void
+    {
+        $radiation = $this->radiation($this->compteAvecActions(10), 3, '2027-03-10');
+        $rachat = RachatParLeWaqf::pour($radiation);
+
+        $this->assertNotNull(ChangementDeCategorie::raisonDuRefus($rachat));
+
+        $this->expectException(ValidationException::class);
+        Annulation::achat($rachat, 'Je ne veux pas de ce rachat', $this->personnel()->id);
+    }
+
+    public function test_la_fiche_de_la_radiation_montre_son_rachat(): void
+    {
+        $compte = $this->compteAvecActions(10);
+        $radiation = $this->radiation($compte, 3, '2027-03-10');
+        $rachat = RachatParLeWaqf::pour($radiation);
+
+        $this->actingAs($this->personnel())
+            ->get(route('investisseurs.show', $compte->investisseur_id))
+            ->assertOk()
+            ->assertSee($rachat->numero_achat);
+    }
+
+    private function compteAvecActions(int $actions): CompteInvestissement
+    {
+        $investisseur = Investisseur::create([
+            'identifiant_externe' => 'Z96' . random_int(10, 99),
+            'type_personne' => 'physique',
+            'nom' => 'Essai',
+            'prenom' => 'Rachat',
+            'statut' => 'actif',
+            'gestionnaire_id' => Gestionnaire::orderBy('id')->firstOrFail()->id,
+        ]);
+
+        $compte = CompteInvestissement::create([
+            'investisseur_id' => $investisseur->id,
+            'categorie' => 'commercial',
+            'numero_compte' => 'RACH-T-' . $investisseur->id,
+            'date_ouverture' => '2026-10-01',
+        ]);
+
+        $compte->achats()->create([
+            'numero_achat' => 'ACH-RT' . random_int(10000, 99999),
+            'date_achat' => '2026-10-01',
+            'type_achat' => 'initial',
+            'nombre_actions' => $actions,
+            'prix_unitaire' => 25000,
+            'montant' => 25000 * $actions,
+        ]);
+
+        return $compte;
+    }
+
+    private function radiation(CompteInvestissement $compte, int $actions, string $date): Radiation
+    {
+        return $compte->radiations()->create([
+            'numero_radiation' => 'RAD-T' . random_int(10000, 99999),
+            'date_radiation' => $date,
+            'nombre_actions_radiees' => $actions,
+            'prix_unitaire_action' => 25000,
+            'montant_total' => 25000 * $actions,
+        ]);
+    }
+
+    private function personnel(): User
+    {
+        return User::create([
+            'nom' => 'Essai',
+            'prenom' => 'Rachat',
+            'email' => 'rachat.' . random_int(1000, 9999) . '@local.test',
+            'password' => Hash::make('quelquechose'),
+            'role' => 'administrateur',
+            'actif' => true,
+            'doit_changer_mot_de_passe' => false,
+        ]);
+    }
+}

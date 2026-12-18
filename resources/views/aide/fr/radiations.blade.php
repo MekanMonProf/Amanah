@@ -24,6 +24,38 @@
     le tableau de bord.
 </p>
 
+<h2>Le rachat par le Waqf</h2>
+
+<p>
+    Depuis le 18/12/2026, <strong>toute action radiée est rachetée par le Waqf Dolel
+    Xamxam</strong>. L'application le fait d'elle-même à l'enregistrement de la
+    radiation, comme à la liquidation d'une succession : un achat de type
+    <strong>Rachat par le Waqf</strong> s'ajoute au compte <strong>A0107-WAQF</strong>,
+    pour le même nombre d'actions et le même montant. Son numéro reprend celui de la
+    radiation, précédé de <code>RACH-</code> : <code>RAD-00064</code> donne
+    <code>RACH-RAD-00064</code>.
+</p>
+
+<p>
+    Le rachat est daté de la radiation <strong>plus le délai de radiation</strong>
+    (31 jours aujourd'hui, réglé sur la page des dividendes). Tant que ce délai court,
+    l'investisseur sortant touche encore le dividende de ses actions ; le Waqf prend
+    la suite le jour où il s'arrête. Aucun mois n'est ainsi payé deux fois, aucun
+    n'est perdu.
+</p>
+
+<p>
+    Le versement à l'investisseur ne change pas : son capital est toujours porté à son
+    solde, puis payé. Le rachat ne touche pas le solde du Waqf. Sur l'historique des
+    radiations, chaque ligne indique son rachat et sa date.
+</p>
+
+<p class="note">
+    <strong>Le rachat suit la radiation.</strong> Il ne s'annule pas seul et ne change
+    pas de catégorie : annuler la radiation l'annule avec elle. Si le dividende du mois
+    du rachat a déjà été distribué au Waqf, la radiation ne s'annule plus non plus.
+</p>
+
 <h2>Verser le capital</h2>
 
 <p>

@@ -78,7 +78,7 @@ class RadiationsHistorique extends Component
             $query->whereDate('date_radiation', '<=', $this->dateFin);
         }
 
-        $radiations = $query->orderBy($this->tri, $this->direction)->paginate(10, pageName: $this->nomDePage());
+        $radiations = $query->with('rachat')->orderBy($this->tri, $this->direction)->paginate(10, pageName: $this->nomDePage());
 
         // Montant déjà versé par radiation, calculé depuis les écritures de paiement qui y
         // font référence (reference_type='radiations') — jamais stocké, toujours recalculé.

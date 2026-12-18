@@ -297,6 +297,9 @@ class GererSuccession extends Component
                 observationParametres: ['defunt' => $defunt, 'actions' => $nbActions],
                 userId: Auth::id(),
             );
+
+            // Une liquidation est une radiation : le Waqf en rachète les actions.
+            \App\Support\RachatParLeWaqf::pour($radiation, Auth::id());
         }
 
         return $nbActions;

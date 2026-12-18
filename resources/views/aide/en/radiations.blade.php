@@ -38,6 +38,28 @@
     that does not oblige the recipient to hold an account.
 </p>
 
+<h2>Correcting or cancelling a redemption</h2>
+
+<p>
+    <strong>Correct</strong>, on the redemption's row, opens the reference, the month
+    planned for payment, the supporting document and the note. The number of shares,
+    the price, the date and the capital stay fixed: they reduced the following months'
+    dividends and underpin the certificate.
+</p>
+
+<p>
+    The same screen carries the <strong>cancellation</strong>, as long as the month's
+    dividend has not been distributed <em>and</em> nothing has been paid. The shares
+    return to the account, the capital credited to the balance leaves it, and the
+    redemption stays readable, struck through, with its reason. To correct a number or
+    a date, cancel then enter it again.
+</p>
+
+<p class="note">
+    <strong>A redemption already paid cannot be cancelled.</strong> The money is gone;
+    undo the payment first. The screen says so, with the amount already paid.
+</p>
+
 <h2>The redemption date and the dividend</h2>
 
 <p>

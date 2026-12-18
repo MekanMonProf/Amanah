@@ -105,44 +105,17 @@
                                 <span class="text-xs text-gray-500 no-underline" title="{{ $radiation->motif_annulation }}">
                                     {{ __("Annulée le :date", ['date' => $radiation->annule_le->format('d/m/Y')]) }}
                                 </span>
-                            @elseif (auth()->user()->role !== 'lecture' && $radiation->peutEtreAnnulee() && $verse <= 0)
-                                <button type="button" wire:click="basculerAnnulation({{ $radiation->id }})"
-                                        class="text-xs text-red-700 hover:underline whitespace-nowrap">
-                                    {{ __("Annuler") }}
-                                </button>
+                            @elseif (auth()->user()->role !== 'lecture' && ! $compte->investisseur->estDecede())
+                                {{-- Corriger les mentions, ou annuler : les deux
+                                     passent par le même écran, comme pour un achat. --}}
+                                <a href="{{ route('radiations.modifier', $radiation) }}" wire:navigate
+                                   class="text-xs text-gray-600 hover:underline whitespace-nowrap">
+                                    {{ __("Corriger") }}
+                                </a>
                             @endif
                         </td>
                     </tr>
 
-                    {{-- Le motif se saisit sous la ligne : la radiation reste
-                         sous les yeux pendant qu'on dit pourquoi on la reprend. --}}
-                    @if ($annulationOuverte === $radiation->id)
-                        <tr>
-                            <td colspan="9" class="bg-red-50 p-4">
-                                <label class="text-sm text-gray-700">
-                                    {{ __("Motif de l'annulation de :numero", ['numero' => $radiation->numero_radiation]) }}
-                                </label>
-                                <textarea wire:model="motifAnnulation" rows="2" maxlength="500"
-                                          placeholder="{{ __('Ex : saisie erronée, sortie finalement annulée...') }}"
-                                          class="w-full border rounded px-3 py-2 mt-1 text-sm"></textarea>
-                                @error('motifAnnulation') <span class="text-red-700 text-sm">{{ $message }}</span> @enderror
-                                <p class="text-xs text-gray-500 mt-1">
-                                    {{ __("Les actions reviendront au compte et le capital porté au solde en repartira.") }}
-                                </p>
-                                <div class="mt-3 flex items-center gap-3">
-                                    <button type="button" wire:click="annuler({{ $radiation->id }})"
-                                            wire:loading.attr="disabled" wire:target="annuler"
-                                            class="rounded-champ bg-red-700 px-4 py-2 text-sm font-semibold text-white hover:bg-red-800 disabled:opacity-50">
-                                        {{ __("Confirmer l'annulation") }}
-                                    </button>
-                                    <button type="button" wire:click="basculerAnnulation({{ $radiation->id }})"
-                                            class="text-sm text-gray-600 hover:underline">
-                                        {{ __("Y renoncer") }}
-                                    </button>
-                                </div>
-                            </td>
-                        </tr>
-                    @endif
                 @empty
                     <tr><td colspan="9" class="py-4 text-center text-gray-400">{{ __("Aucune radiation enregistrée.") }}</td></tr>
                 @endforelse

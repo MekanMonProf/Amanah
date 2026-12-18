@@ -38,6 +38,27 @@
     signé qui n'oblige pas le destinataire à avoir un compte.
 </p>
 
+<h2>Corriger ou annuler une radiation</h2>
+
+<p>
+    <strong>Corriger</strong>, sur la ligne de la radiation, ouvre la référence, le mois
+    prévu pour le versement, la pièce justificative et l'observation. Le nombre
+    d'actions, le prix, la date et le capital restent figés : ils ont réduit les
+    dividendes des mois suivants et fondé l'attestation.
+</p>
+
+<p>
+    Le même écran porte l'<strong>annulation</strong>, tant que le dividende du mois n'a
+    pas été distribué <em>et</em> que rien n'a été versé. Les actions reviennent au
+    compte, le capital porté au solde en repart, et la radiation reste lisible, barrée,
+    avec son motif. Pour corriger un nombre ou une date, on annule puis on ressaisit.
+</p>
+
+<p class="note">
+    <strong>Une radiation déjà payée ne s'annule pas.</strong> L'argent est sorti ;
+    reprenez d'abord le versement. L'écran le dit, avec le montant déjà versé.
+</p>
+
 <h2>La date de radiation et le dividende</h2>
 
 <p>

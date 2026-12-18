@@ -110,9 +110,14 @@ trait SAnnule
             return null;
         }
 
-        return __(
-            "Le dividende de :periode a déjà été distribué. Reprendre cette opération fausserait un versement déjà fait : passez par un ajustement ou une radiation, qui laissent une trace.",
-            ['periode' => Carbon::parse($servies->first())->translatedFormat('F Y')],
-        );
+        // Le rattrapage n'est pas le même des deux côtés : un achat en trop se
+        // reprend par une radiation, une radiation en trop par un nouvel achat.
+        // Conseiller « une radiation » pour corriger une radiation n'aurait pas
+        // de sens.
+        $phrase = $this instanceof \App\Models\Radiation
+            ? "Le dividende de :periode a déjà été distribué. Reprendre cette radiation fausserait un versement déjà fait : passez par un nouvel achat ou un ajustement, qui laissent une trace."
+            : "Le dividende de :periode a déjà été distribué. Reprendre cette opération fausserait un versement déjà fait : passez par un ajustement ou une radiation, qui laissent une trace.";
+
+        return __($phrase, ['periode' => Carbon::parse($servies->first())->translatedFormat('F Y')]);
     }
 }

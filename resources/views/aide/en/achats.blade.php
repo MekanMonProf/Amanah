@@ -132,7 +132,7 @@
 <p>
     As long as the month's dividend has not been distributed, a purchase or a
     redemption can be taken back in full: <strong>Cancel</strong>, on the purchase's
-    correction screen or on the redemption's row. The shares stop counting, and the
+    correction screen or on the redemption's — <strong>Correct</strong>, on its row. The shares stop counting, and the
     money returns where it came from.
 </p>
 

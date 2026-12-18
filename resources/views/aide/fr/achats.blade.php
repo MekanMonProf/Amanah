@@ -132,7 +132,7 @@
 <p>
     Tant que le dividende du mois n'a pas été distribué, un achat ou une radiation
     se reprend entièrement : <strong>Annuler</strong>, sur l'écran de correction de
-    l'achat ou sur la ligne de la radiation. Les actions cessent de compter, et
+    l'achat ou sur celui de la radiation — <strong>Corriger</strong>, sur sa ligne. Les actions cessent de compter, et
     l'argent revient d'où il était parti.
 </p>
 

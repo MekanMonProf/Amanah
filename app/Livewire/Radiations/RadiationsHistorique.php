@@ -27,45 +27,6 @@ class RadiationsHistorique extends Component
         $this->compte = $compte;
     }
 
-    /** La radiation dont le formulaire d'annulation est ouvert, s'il y en a une. */
-    public ?int $annulationOuverte = null;
-
-    public string $motifAnnulation = '';
-
-    public function basculerAnnulation(int $radiationId): void
-    {
-        $this->annulationOuverte = $this->annulationOuverte === $radiationId ? null : $radiationId;
-        $this->motifAnnulation = '';
-        $this->resetErrorBag('motifAnnulation');
-    }
-
-    /**
-     * Annule une radiation : les actions reviennent au compte, et le capital
-     * qu'elle y avait porte en repart. Refusee des qu'un versement a eu lieu —
-     * l'argent est sorti, et l'annulation ne saurait le rappeler.
-     */
-    public function annuler(int $radiationId): void
-    {
-        \App\Support\Droits::exiger('investisseurs', \App\Support\Modules::ECRITURE);
-
-        $radiation = \App\Models\Radiation::withoutGlobalScopes()
-            ->where('compte_id', $this->compte->id)
-            ->findOrFail($radiationId);
-
-        try {
-            \App\Support\Annulation::radiation($radiation, $this->motifAnnulation, \Illuminate\Support\Facades\Auth::id());
-        } catch (\Illuminate\Validation\ValidationException $refus) {
-            $this->addError('motifAnnulation', $refus->validator->errors()->first('motif'));
-
-            return;
-        }
-
-        $this->annulationOuverte = null;
-        $this->motifAnnulation = '';
-
-        session()->flash('succes_radiation', __("Radiation :numero annulée.", ['numero' => $radiation->numero_radiation]));
-    }
-
     public function trierPar(string $colonne): void
     {
         if ($this->tri === $colonne) {

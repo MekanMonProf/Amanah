@@ -50,13 +50,28 @@ class DonsHistorique extends Component
             $this->tri = $colonne;
             $this->direction = 'asc';
         }
-        $this->resetPage();
+        $this->resetPage($this->nomDePage());
     }
 
-    public function updatingRecherche(): void { $this->resetPage(); }
-    public function updatingFiltreSens(): void { $this->resetPage(); }
-    public function updatingDateDebut(): void { $this->resetPage(); }
-    public function updatingDateFin(): void { $this->resetPage(); }
+    public function updatingRecherche(): void { $this->resetPage($this->nomDePage()); }
+    public function updatingFiltreSens(): void { $this->resetPage($this->nomDePage()); }
+    public function updatingDateDebut(): void { $this->resetPage($this->nomDePage()); }
+    public function updatingDateFin(): void { $this->resetPage($this->nomDePage()); }
+
+    /**
+     * Le nom sous lequel cette liste range sa page dans l'adresse.
+     *
+     * Une fiche porte jusqu'à huit listes paginées — achats, radiations, dons
+     * et écritures, pour chaque compte. Toutes lisaient le même « ?page= » :
+     * passer à la page 2 des écritures d'un compte envoyait aussi les achats
+     * de l'autre en page 2, et une liste de six lignes s'affichait vide, sous
+     * un « Affichage de à sur 6 » sans chiffres. Un nom par liste et par
+     * compte les rend indépendantes.
+     */
+    public function nomDePage(): string
+    {
+        return 'dons_' . $this->compte->id;
+    }
 
     public function render()
     {
@@ -89,7 +104,7 @@ class DonsHistorique extends Component
         }
 
         return view('livewire.dons.dons-historique', [
-            'dons' => $query->orderBy($this->tri, $this->direction)->paginate(10),
+            'dons' => $query->orderBy($this->tri, $this->direction)->paginate(10, pageName: $this->nomDePage()),
         ]);
     }
 }

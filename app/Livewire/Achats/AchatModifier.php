@@ -27,6 +27,10 @@ use Livewire\WithFileUploads;
  * référence de la facture, la pièce jointe, l'observation saisie. Une faute de
  * frappe y est une faute de frappe, et aucun calcul n'en dépend. Ce sont les
  * seuls que cet écran ouvre.
+ *
+ * Deux actes s'y ajoutent, à part du formulaire, tant que le mois n'est pas
+ * servi : l'annulation, et le changement de catégorie d'un achat saisi sur le
+ * mauvais compte — voir App\Support\ChangementDeCategorie.
  */
 #[Layout('layouts.app')]
 class AchatModifier extends Component
@@ -174,6 +178,53 @@ class AchatModifier extends Component
         }
 
         session()->flash('succes', __("Achat :numero annulé.", ['numero' => $this->achat->numero_achat]));
+
+        $this->redirectRoute('investisseurs.show', $this->dossier, navigate: true);
+    }
+
+    /** Le motif du changement de catégorie, saisi dans son propre bloc. */
+    public string $motifCategorie = '';
+
+    public bool $categorieOuverte = false;
+
+    /** La catégorie où l'achat irait : l'autre compte du même investisseur. */
+    public function getCategorieCibleProperty(): string
+    {
+        return \App\Support\ChangementDeCategorie::cible($this->achat);
+    }
+
+    public function getRefusCategorieProperty(): ?string
+    {
+        return \App\Support\ChangementDeCategorie::raisonDuRefus($this->achat);
+    }
+
+    public function basculerCategorie(): void
+    {
+        $this->categorieOuverte = ! $this->categorieOuverte;
+        $this->resetErrorBag('motifCategorie');
+    }
+
+    /**
+     * Passe l'achat sur l'autre compte de l'investisseur. Le numéro, la date,
+     * les actions et les reçus le suivent ; le journal d'audit garde l'ancien
+     * compte et le motif.
+     */
+    public function changerCategorie(): void
+    {
+        $this->autoriser();
+
+        try {
+            $compte = \App\Support\ChangementDeCategorie::appliquer($this->achat, $this->motifCategorie, \Illuminate\Support\Facades\Auth::id());
+        } catch (\Illuminate\Validation\ValidationException $refus) {
+            $this->addError('motifCategorie', $refus->validator->errors()->first('motif'));
+
+            return;
+        }
+
+        session()->flash('succes', __("Achat :numero passé sur le compte :compte.", [
+            'numero' => $this->achat->numero_achat,
+            'compte' => $compte->numero_compte,
+        ]));
 
         $this->redirectRoute('investisseurs.show', $this->dossier, navigate: true);
     }

@@ -155,6 +155,26 @@
     sorti ; l'annulation ne saurait le rappeler. Reprenez d'abord le versement.
 </p>
 
+<h3>Changer de catégorie</h3>
+
+<p>
+    Un achat saisi en commercial alors qu'il était waqf, ou l'inverse, se déplace
+    sur l'autre compte du même investisseur : <strong>Corriger</strong>, sur sa
+    ligne, puis <strong>Changer de catégorie</strong>, avec un motif. Il garde son
+    numéro, sa date, ses actions et ses reçus. Si l'investisseur n'a pas encore de
+    compte dans cette catégorie, il est ouvert à la date de l'achat ; si le compte
+    d'origine se retrouve vide, il est retiré.
+</p>
+
+<p class="note">
+    <strong>Mêmes limites que l'annulation.</strong> Le changement n'est possible
+    que tant qu'aucun dividende n'a été distribué pour le mois de l'achat, dans
+    l'une ou l'autre catégorie. Il est fermé aussi pour un réinvestissement, payé
+    par les dividendes de son propre compte, pour un présent, toujours versé au
+    Waqf caritatif, et pour un achat payé depuis le solde : celui-là s'annule, puis
+    se ressaisit dans la bonne catégorie.
+</p>
+
 <h3>Le solde du compte</h3>
 
 <p>

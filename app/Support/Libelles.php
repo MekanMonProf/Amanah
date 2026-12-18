@@ -51,6 +51,8 @@ class Libelles
         'creation' => 'Création',
         'modification' => 'Modification',
         'suppression' => 'Suppression',
+        'annulation' => 'Annulation',
+        'changement_categorie' => 'Changement de catégorie',
         'import' => 'Import',
         'reprise_ancienne_application' => "Reprise de l'ancienne application",
         'ajustement' => 'Ajustement',

@@ -168,6 +168,53 @@
         </div>
     </form>
 
+    {{-- Le changement de catégorie. Hors du formulaire, comme l'annulation :
+         il déplace l'achat d'un compte à l'autre, ce n'est pas une mention. --}}
+    <div class="mt-10 border-t pt-6">
+        <h2 class="font-semibold text-gray-800 mb-1">
+            {{ $this->categorieCible === 'waqf' ? __("Passer cet achat en waqf") : __("Passer cet achat en commercial") }}
+        </h2>
+
+        @if ($this->refusCategorie === null)
+            <p class="text-sm text-gray-600 mb-4">
+                {{ __("Pour un achat saisi dans la mauvaise catégorie. Il quitte le compte :origine pour le compte :cible de :investisseur, avec son numéro, sa date, ses actions et ses reçus. Le compte :cible est ouvert s'il n'existe pas encore.", [
+                    'origine' => $achat->compte->numero_compte,
+                    'cible' => $this->dossier->identifiant_externe . ($this->categorieCible === 'waqf' ? '-WAQF' : '-COM'),
+                    'investisseur' => $this->dossier->nom_affiche,
+                ]) }}
+            </p>
+
+            @if (! $categorieOuverte)
+                <button type="button" wire:click="basculerCategorie"
+                        class="rounded-champ border border-primaire-300 px-4 py-2 text-sm font-semibold text-primaire-700 transition hover:bg-primaire-50">
+                    {{ __("Changer de catégorie") }}
+                </button>
+            @else
+                <div class="rounded-carte border border-primaire-200 bg-primaire-50 p-5">
+                    <label class="text-sm text-gray-700">{{ __("Motif du changement") }}</label>
+                    <textarea wire:model="motifCategorie" rows="2" maxlength="500"
+                              placeholder="{{ __('Ex : saisi en commercial au lieu de waqf') }}"
+                              class="w-full border rounded px-3 py-2 mt-1"></textarea>
+                    @error('motifCategorie') <span class="text-red-700 text-sm">{{ $message }}</span> @enderror
+
+                    <div class="mt-3 flex items-center gap-3">
+                        <button type="button" wire:click="changerCategorie" wire:loading.attr="disabled" wire:target="changerCategorie"
+                                class="rounded-champ bg-primaire-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-primaire-800 disabled:opacity-50">
+                            {{ $this->categorieCible === 'waqf' ? __("Confirmer le passage en waqf") : __("Confirmer le passage en commercial") }}
+                        </button>
+                        <button type="button" wire:click="basculerCategorie" class="text-sm text-gray-600 hover:underline">
+                            {{ __("Y renoncer") }}
+                        </button>
+                    </div>
+                </div>
+            @endif
+        @else
+            <p class="rounded-champ border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
+                {{ $this->refusCategorie }}
+            </p>
+        @endif
+    </div>
+
     {{-- L'annulation de l'achat. Hors du formulaire : ce n'est pas une
          correction de plus, c'est le retrait de l'opération, et les deux ne
          doivent pas se confondre sous un même bouton. --}}

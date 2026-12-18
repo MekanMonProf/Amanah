@@ -155,6 +155,25 @@
     is gone; cancelling cannot call it back. Undo the payment first.
 </p>
 
+<h3>Changing the category</h3>
+
+<p>
+    A purchase entered as commercial when it was waqf, or the other way round, moves
+    to the same investor's other account: <strong>Correct</strong>, on its line,
+    then <strong>Change category</strong>, with a reason. It keeps its number, date,
+    shares and receipts. If the investor has no account in that category yet, one
+    is opened at the purchase date; if the original account is left empty, it is
+    removed.
+</p>
+
+<p class="note">
+    <strong>Same limits as cancellation.</strong> The change is only possible while
+    no dividend has been distributed for the purchase month, in either category.
+    It is also closed for a reinvestment, paid by its own account's dividends, for
+    a gift, which always goes to the charitable Waqf, and for a purchase paid from
+    the balance: that one is cancelled, then entered again in the right category.
+</p>
+
 <h3>The account balance</h3>
 
 <p>

@@ -123,7 +123,9 @@ WHERE @waqf_compte IS NOT NULL
   AND NOT EXISTS (SELECT 1 FROM achats_actions a WHERE a.radiation_id = r.id)
   AND NOT EXISTS (SELECT 1 FROM achats_actions a WHERE a.numero_achat = CONCAT('RACH-', r.numero_radiation));
 
-SET @rachats_crees := ROW_COUNT();
+-- Compté plutôt que ROW_COUNT() : phpMyAdmin glisse ses propres requêtes
+-- entre deux instructions, et ROW_COUNT() y revenait à 0.
+SET @rachats_crees := (SELECT COUNT(*) FROM achats_actions WHERE radiation_id IS NOT NULL) - @rachats_avant;
 
 -- Le compte du Waqf doit être ouvert avant son premier rachat.
 UPDATE comptes_investissement

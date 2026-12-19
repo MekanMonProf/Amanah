@@ -10,7 +10,12 @@
     <div class="bg-gray-50 border border-gray-200 rounded-champ p-4 mb-6 text-sm text-gray-600">
         {{ __("Un don d'actions transfère la propriété sans contrepartie financière pour le donateur.") }}
         {{ __("Un don de solde déplace de l'argent en interne, entre les deux comptes financiers.") }}
-        {!! __("Le destinataire doit avoir un compte de la <strong>même catégorie</strong> (:categorie).", ["categorie" => __(\App\Support\Libelles::categorie($compteSource->categorie))]) !!}
+        @if ($this->versLeWaqfSeulement)
+            {!! __("Un compte :categorie ne cède rien, sauf ses actions au <strong>:waqf</strong> : elles y restent waqf. Son solde ne se donne pas.", ["categorie" => __(\App\Support\Libelles::categorie($compteSource->categorie)), "waqf" => \App\Models\Investisseur::NOM_WAQF_CARITATIF]) !!}
+        @else
+            {!! __("Le destinataire doit avoir un compte de la <strong>même catégorie</strong> (:categorie).", ["categorie" => __(\App\Support\Libelles::categorie($compteSource->categorie))]) !!}
+            {!! __("Seule exception, le <strong>:waqf</strong> : un don qui lui est fait arrive toujours sur son compte waqf, en actions waqf.", ["waqf" => \App\Models\Investisseur::NOM_WAQF_CARITATIF]) !!}
+        @endif
     </div>
 
     <div class="grid grid-cols-2 gap-4 mb-6">
@@ -26,6 +31,7 @@
 
     <form wire:submit="enregistrer" class="bg-white border rounded-carte p-5 space-y-4">
 
+        @if (! $this->versLeWaqfSeulement)
         <div>
             <label class="text-sm text-gray-600">{{ __("Type de don") }}</label>
             <div class="flex gap-3 mt-1">
@@ -39,11 +45,17 @@
                 </label>
             </div>
         </div>
+        @endif
 
         <div>
             <label class="text-sm text-gray-600">{{ __("Investisseur destinataire") }}</label>
 
-            @if ($nomDestinataireChoisi)
+            @if ($this->versLeWaqfSeulement)
+                <div class="bg-primaire-50 border border-primaire-200 rounded-champ px-3 py-2 mt-1">
+                    <span class="text-sm text-primaire-800">{{ $nomDestinataireChoisi }}</span>
+                </div>
+                @error('typeDon') <span class="text-red-600 text-sm">{{ $message }}</span> @enderror
+            @elseif ($nomDestinataireChoisi)
                 <div class="flex items-center justify-between bg-primaire-50 border border-primaire-200 rounded-champ px-3 py-2 mt-1">
                     <span class="text-sm text-primaire-800">{{ $nomDestinataireChoisi }}</span>
                     <button type="button" wire:click="retirerDestinataire" class="text-xs text-red-600 hover:underline">{{ __("Changer") }}</button>
@@ -61,6 +73,9 @@
                                     class="w-full text-start px-3 py-2 hover:bg-gray-50 text-sm">
                                 {{ $compte->investisseur->nom_affiche }}
                                 <span class="text-xs text-gray-400 font-mono">({{ $compte->numero_compte }})</span>
+                                @if ($compte->investisseur->estWaqfCaritatif())
+                                    <span class="text-xs text-primaire-700">— {{ __("reçu en actions waqf") }}</span>
+                                @endif
                             </button>
                         @endforeach
                     </div>

@@ -81,6 +81,22 @@
 </ul>
 
 <p>
+    Between investors, the recipient must hold an account in the <strong>same
+    category</strong> as the giver. The <strong>Waqf Dolel Xamxam</strong> is the
+    exception: any gift made to it, from a commercial or a waqf account, lands on
+    <strong>its waqf account</strong>, as waqf shares. What enters the Waqf becomes
+    inalienable. When searching for the recipient, the Waqf shows with the note
+    "received as waqf shares".
+</p>
+
+<p>
+    A <strong>waqf account</strong> gives nothing away, except its shares to the
+    Waqf: on such an account, the <strong>Gift</strong> button offers the Waqf as
+    the only recipient, and only a gift of shares. Its balance cannot be given.
+    The Waqf's own waqf account has no Gift button.
+</p>
+
+<p>
     A special case exists at purchase: the <strong>waqf offering</strong>. The purchase
     is paid by one person and given to the charitable waqf in another's name — in
     memory of someone who has died, or in someone's honour. These shares confer no

@@ -506,9 +506,10 @@
                                 {{ __("Paiement") }}
                             </a>
                         @endif
-                        {{-- Le bouton disparaît quand la catégorie interdit la cession :
-                             mieux vaut ne pas le proposer que de refuser après coup. --}}
-                        @if ($item['compte']->politique()?->cession_autorisee ?? true)
+                        {{-- Une catégorie qui interdit la cession ne donne qu'au Waqf
+                             (règle du 19/12/2026) ; le Waqf lui-même ne cède rien, et le
+                             bouton disparaît plutôt que de refuser après coup. --}}
+                        @if (! (\App\Support\DonAuWaqf::versLeWaqfSeulement($item['compte']) && \App\Support\DonAuWaqf::estAuWaqf($item['compte'])))
                             <a href="{{ route('dons.creer', $item['compte']) }}" wire:navigate class="{{ $acte }}">
                                 {{ __("Don") }}
                             </a>

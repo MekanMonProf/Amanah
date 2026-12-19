@@ -4,6 +4,8 @@ namespace App\Livewire\Dons;
 
 use App\Models\CompteInvestissement;
 use App\Models\Don;
+use App\Models\Investisseur;
+use App\Support\DonAuWaqf;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Layout;
@@ -50,60 +52,101 @@ class DonCreate extends Component
         abort_if($compte->investisseur->estDecede(), 403, __("Ce compte est gelé — l'investisseur est déclaré décédé. Gérez la succession depuis sa fiche."));
 
         $this->interdireSiCessionRefusee();
+
+        if (DonAuWaqf::versLeWaqfSeulement($compte)) {
+            $this->typeDon = 'actions';
+            $this->nomDestinataireChoisi = $this->libelleDuWaqf();
+        }
+    }
+
+    /** Un compte waqf ne donne qu'au Waqf, et seulement ses actions. */
+    public function getVersLeWaqfSeulementProperty(): bool
+    {
+        return DonAuWaqf::versLeWaqfSeulement($this->compteSource);
+    }
+
+    protected function libelleDuWaqf(): string
+    {
+        $numero = CompteInvestissement::where('investisseur_id', DonAuWaqf::idDuWaqf())
+            ->where('categorie', 'waqf')
+            ->value('numero_compte');
+
+        return Investisseur::NOM_WAQF_CARITATIF . ($numero ? ' (' . $numero . ')' : '')
+            . ' — ' . __("reçu en actions waqf");
     }
 
     /**
-     * Un compte dont la catégorie interdit la cession ne donne rien, ni parts ni
-     * solde.
+     * Un compte dont la catégorie interdit la cession ne donne rien, sauf ses
+     * actions au Waqf Dolel Xamxam (règle du 19/12/2026) : ce qui reste dans le
+     * waqf ne perd pas son inaliénabilité. Le Waqf lui-même, lui, ne cède rien.
      *
      * La règle était affichée depuis toujours — « Cession autorisée : Non » sur
      * un waqf — mais aucun code ne la lisait : un compte waqf pouvait donner ses
      * actions à un autre compte waqf. Annoncer l'inaliénabilité du capital sans
      * l'appliquer est pire que de ne rien annoncer.
-     *
-     * Le solde suit les parts : les bénéfices d'un waqf ne se versent pas à son
-     * titulaire, ils ne se donnent pas davantage.
      */
     protected function interdireSiCessionRefusee(): void
     {
-        $autorisee = (bool) ($this->compteSource->politique()?->cession_autorisee ?? true);
+        $refusee = DonAuWaqf::versLeWaqfSeulement($this->compteSource)
+            && DonAuWaqf::estAuWaqf($this->compteSource);
 
-        abort_unless($autorisee, 403, __(
+        abort_if($refusee, 403, __(
             "La catégorie :categorie n'autorise pas la cession : le capital y est immobilisé, ni les parts ni le solde ne peuvent être donnés.",
             ['categorie' => \App\Support\Libelles::categorie($this->compteSource->categorie)],
         ));
     }
 
+    /**
+     * Les comptes de la même catégorie, et le Waqf quelle que soit la sienne :
+     * un don au Waqf arrive toujours sur son compte waqf. Le Waqf n'apparaît
+     * qu'une fois, sous son compte waqf s'il en a un.
+     */
     public function getResultatsRechercheProperty()
     {
-        if (strlen($this->rechercheDestinataire) < 2) {
+        if ($this->versLeWaqfSeulement || strlen($this->rechercheDestinataire) < 2) {
             return collect();
         }
 
-        return CompteInvestissement::where('categorie', $this->compteSource->categorie)
-            ->where('id', '!=', $this->compteSource->id)
+        $waqfId = DonAuWaqf::estAuWaqf($this->compteSource) ? null : DonAuWaqf::idDuWaqf();
+        $recherche = $this->rechercheDestinataire;
+
+        return CompteInvestissement::where('id', '!=', $this->compteSource->id)
             ->where('statut', 'actif')
-            ->whereHas('investisseur', function ($q) {
-                $q->where('nom', 'like', "%{$this->rechercheDestinataire}%")
-                  ->orWhere('prenom', 'like', "%{$this->rechercheDestinataire}%")
-                  ->orWhere('identifiant_externe', 'like', "%{$this->rechercheDestinataire}%");
+            ->where(function ($q) use ($waqfId) {
+                $q->where('categorie', $this->compteSource->categorie)
+                  ->where('investisseur_id', '!=', DonAuWaqf::idDuWaqf() ?? 0);
+                if ($waqfId) {
+                    $q->orWhere('investisseur_id', $waqfId);
+                }
+            })
+            ->whereHas('investisseur', function ($q) use ($recherche) {
+                $q->where('nom', 'like', "%{$recherche}%")
+                  ->orWhere('prenom', 'like', "%{$recherche}%")
+                  ->orWhere('raison_sociale', 'like', "%{$recherche}%")
+                  ->orWhere('identifiant_externe', 'like', "%{$recherche}%");
             })
             ->with('investisseur')
+            ->limit(30)
+            ->get()
+            ->sortByDesc(fn ($compte) => $compte->investisseur_id === $waqfId && $compte->categorie === 'waqf')
+            ->unique(fn ($compte) => $compte->investisseur_id === $waqfId ? 'waqf' : $compte->id)
             ->take(8)
-            ->get();
+            ->values();
     }
 
     public function choisirDestinataire(int $compteId): void
     {
         $compte = CompteInvestissement::with('investisseur')->findOrFail($compteId);
 
-        // La recherche affichée ne propose déjà que la même catégorie, mais cette méthode
+        // La recherche affichée ne propose déjà que les comptes admis, mais cette méthode
         // est appelable directement (requête Livewire forgée) — on revalide donc ici aussi.
-        abort_if($compte->categorie !== $this->compteSource->categorie, 403, __("Le destinataire doit être de la même catégorie que le compte source."));
-        abort_if($compte->id === $this->compteSource->id, 403);
+        $refus = DonAuWaqf::refus($this->compteSource, $compte, 'actions');
+        abort_if($refus !== null, 403, $refus ?? '');
 
         $this->compteDestinataireId = $compte->id;
-        $this->nomDestinataireChoisi = $compte->investisseur->nomAffiche() . ' (' . $compte->numero_compte . ')';
+        $this->nomDestinataireChoisi = DonAuWaqf::estAuWaqf($compte)
+            ? $this->libelleDuWaqf()
+            : $compte->investisseur->nomAffiche() . ' (' . $compte->numero_compte . ')';
         $this->rechercheDestinataire = '';
     }
 
@@ -121,17 +164,22 @@ class DonCreate extends Component
 
         $this->validate();
 
-        if (! $this->compteDestinataireId) {
+        // Un compte waqf n'a qu'un destinataire possible : le Waqf. Sinon, le compte
+        // choisi est une propriété Livewire publique, potentiellement falsifiable via
+        // une requête forgée — on revalide donc la règle métier ici, pas seulement à
+        // la sélection dans choisirDestinataire().
+        if ($this->versLeWaqfSeulement) {
+            $compteChoisi = DonAuWaqf::compteDuWaqf();
+        } elseif ($this->compteDestinataireId) {
+            $compteChoisi = CompteInvestissement::with('investisseur')->findOrFail($this->compteDestinataireId);
+        } else {
             $this->addError('rechercheDestinataire', __("Choisissez un investisseur destinataire."));
             return;
         }
 
-        // compteDestinataireId est une propriété Livewire publique, potentiellement falsifiable
-        // via une requête forgée — on revalide donc la règle métier ici, pas seulement à la
-        // sélection dans choisirDestinataire().
-        $categorieDestinataire = CompteInvestissement::where('id', $this->compteDestinataireId)->value('categorie');
-        if ($categorieDestinataire !== $this->compteSource->categorie || $this->compteDestinataireId === $this->compteSource->id) {
-            $this->addError('rechercheDestinataire', __("Le destinataire doit être de la même catégorie que le compte source."));
+        $refus = DonAuWaqf::refus($this->compteSource, $compteChoisi, $this->typeDon);
+        if ($refus !== null) {
+            $this->addError($this->versLeWaqfSeulement ? 'typeDon' : 'rechercheDestinataire', $refus);
             return;
         }
 
@@ -155,14 +203,15 @@ class DonCreate extends Component
             }
         }
 
-        $compteDestinataire = CompteInvestissement::findOrFail($this->compteDestinataireId);
-
         $cheminPiece = null;
         if ($this->pieceJustificativeUpload) {
             $cheminPiece = $this->pieceJustificativeUpload->store('dons', 'local');
         }
 
-        DB::transaction(function () use ($compteDestinataire, $cheminPiece) {
+        $compteDestinataire = DB::transaction(function () use ($compteChoisi, $cheminPiece) {
+            // Pour le Waqf, c'est toujours son compte waqf qui reçoit (règle du 19/12/2026).
+            $compteDestinataire = DonAuWaqf::compteQuiRecoit($compteChoisi, $this->dateDon);
+
             $don = Don::create([
                 'compte_source_id' => $this->compteSource->id,
                 'compte_destinataire_id' => $compteDestinataire->id,
@@ -215,9 +264,13 @@ class DonCreate extends Component
                     'motif' => $this->motif,
                 ],
             );
+
+            return $compteDestinataire;
         });
 
-        session()->flash('succes', __("Don enregistré avec succès."));
+        session()->flash('succes', DonAuWaqf::estAuWaqf($compteDestinataire)
+            ? __("Don enregistré : reçu par le :waqf sur son compte :compte, en actions waqf.", ['waqf' => Investisseur::NOM_WAQF_CARITATIF, 'compte' => $compteDestinataire->numero_compte])
+            : __("Don enregistré avec succès."));
 
         $this->redirectRoute('investisseurs.show', $this->compteSource->investisseur, navigate: true);
     }

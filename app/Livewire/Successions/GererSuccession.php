@@ -338,7 +338,10 @@ class GererSuccession extends Component
                     if (! $mandataire->investisseur_heritier_id) {
                         $this->creerDossierMandataire($mandataire);
                     }
-                    $compteMandataire = $mandataire->investisseurHeritier->compteOuCree('commercial');
+                    // Ce qui va au Waqf arrive toujours sur son compte waqf (règle du 19/12/2026).
+                    $compteMandataire = $mandataire->investisseurHeritier->compteOuCree(
+                        $mandataire->investisseurHeritier->estWaqfCaritatif() ? 'waqf' : 'commercial'
+                    );
                     $this->transfererVersCompte($compteDefunt, $compteMandataire, $mandataire, $nbActions, $soldeInitial, "transmis au mandataire {$mandataire->nom} {$mandataire->prenom}");
 
                     $resultat[] = ['compte' => $compteDefunt->numero_compte, 'destination' => __(":mandataire (compte investisseur)", ['mandataire' => $mandataire->nom . ' ' . $mandataire->prenom]), 'actions' => $nbActions, 'montant' => $soldeInitial];

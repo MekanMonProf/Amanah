@@ -80,6 +80,22 @@
 </ul>
 
 <p>
+    Entre investisseurs, le destinataire doit avoir un compte de la
+    <strong>même catégorie</strong> que le donateur. Le <strong>Waqf Dolel
+    Xamxam</strong> fait exception : tout don qui lui est fait, d'un compte
+    commercial ou d'un compte waqf, arrive sur <strong>son compte waqf</strong>,
+    en actions waqf. Ce qui entre au Waqf devient inaliénable. Dans la recherche
+    du destinataire, le Waqf apparaît avec la mention « reçu en actions waqf ».
+</p>
+
+<p>
+    Un <strong>compte waqf</strong> ne cède rien, sauf ses actions au Waqf : sur
+    ce compte, le bouton <strong>Don</strong> propose le Waqf comme seul
+    destinataire, et seulement un don d'actions. Son solde ne se donne pas. Le
+    compte waqf du Waqf lui-même n'a pas de bouton Don.
+</p>
+
+<p>
     Un cas particulier existe à l'achat : le <strong>présent waqf</strong>. L'achat est
     payé par une personne et versé au Waqf caritatif au nom d'une autre — en mémoire
     d'un défunt, ou en l'honneur de quelqu'un. Ces actions ne confèrent aucun droit

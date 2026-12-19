@@ -16,6 +16,7 @@ class Radiation extends Model
         'mois_previsionnel_paiement', 'piece_justificative_path', 'observations',
         'observation_cle', 'observation_parametres',
         'annule_le', 'annule_par', 'motif_annulation',
+        'mode_rachat',
     ];
 
     protected $casts = [

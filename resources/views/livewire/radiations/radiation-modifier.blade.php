@@ -72,6 +72,26 @@
             </div>
         </div>
 
+        @if ($this->rachatModifiable)
+            <div class="bg-white border rounded-carte p-5">
+                @if ($this->verrouRachat)
+                    <h2 class="font-semibold text-gray-800 mb-1">{{ __("Rachat par le Waqf Dolel Xamxam") }}</h2>
+                    <p class="text-sm text-gray-700">
+                        {{ __(\App\Support\RachatParLeWaqf::MODES[$radiation->mode_rachat ?? 'apres_delai']) }}
+                        — {{ $radiation->rachat->numero_achat }}, {{ __("le :date", ['date' => $radiation->rachat->date_achat->format('d/m/Y')]) }}
+                    </p>
+                    <p class="mt-2 rounded-champ border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">{{ $this->verrouRachat }}</p>
+                @else
+                    <x-choix-rachat :date-radiation="$radiation->date_radiation" :choisi="$mode_rachat" />
+                    @if ($radiation->rachat)
+                        <p class="text-xs text-gray-500 mt-2">
+                            {{ __("Rachat en place : :numero, le :date.", ['numero' => $radiation->rachat->numero_achat, 'date' => $radiation->rachat->date_achat->format('d/m/Y')]) }}
+                        </p>
+                    @endif
+                @endif
+            </div>
+        @endif
+
         <div class="bg-white border rounded-carte p-5">
             <h2 class="font-semibold text-gray-800 mb-4">{{ __("Observation") }}</h2>
 

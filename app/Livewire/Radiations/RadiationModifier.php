@@ -42,6 +42,9 @@ class RadiationModifier extends Component
 
     public $piece_upload = null;
 
+    /** Le moment du rachat par le Waqf — voir RachatParLeWaqf::MODES. */
+    public string $mode_rachat = \App\Support\RachatParLeWaqf::APRES_DELAI;
+
     public string $motifAnnulation = '';
 
     public bool $annulationOuverte = false;
@@ -57,6 +60,21 @@ class RadiationModifier extends Component
         $this->reference_facture = $radiation->reference_facture ?? '';
         $this->mois_previsionnel_paiement = $radiation->mois_previsionnel_paiement?->format('Y-m') ?? '';
         $this->observations = $radiation->observations ?? '';
+        $this->mode_rachat = $radiation->mode_rachat ?? \App\Support\RachatParLeWaqf::APRES_DELAI;
+    }
+
+    /** Le choix du rachat n'a de sens que sur une radiation qui en appelle un, et qui compte encore. */
+    public function getRachatModifiableProperty(): bool
+    {
+        return ! $this->radiation->estAnnulee() && \App\Support\RachatParLeWaqf::concerne($this->radiation);
+    }
+
+    /** Pourquoi le moment du rachat ne se change plus : il a servi au dividende du Waqf. */
+    public function getVerrouRachatProperty(): ?string
+    {
+        $rachat = $this->radiation->rachat;
+
+        return $rachat ? $rachat->raisonDuVerrou() : null;
     }
 
     public function getDossierProperty(): Investisseur
@@ -118,6 +136,7 @@ class RadiationModifier extends Component
             'mois_previsionnel_paiement' => ['nullable', 'date_format:Y-m'],
             'observations' => ['nullable', 'string', 'max:1000'],
             'piece_upload' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:5120'],
+            'mode_rachat' => ['required', \Illuminate\Validation\Rule::in(array_keys(\App\Support\RachatParLeWaqf::MODES))],
         ];
     }
 
@@ -125,6 +144,18 @@ class RadiationModifier extends Component
     {
         $this->autoriser();
         $this->validate();
+
+        // Le moment du rachat d'abord : c'est le seul changement qui peut être
+        // refusé, et un refus ne doit rien laisser à moitié enregistré.
+        if ($this->rachatModifiable && $this->mode_rachat !== ($this->radiation->mode_rachat ?? \App\Support\RachatParLeWaqf::APRES_DELAI)) {
+            try {
+                \Illuminate\Support\Facades\DB::transaction(fn () => \App\Support\RachatParLeWaqf::changerMode($this->radiation, $this->mode_rachat, \Illuminate\Support\Facades\Auth::id()));
+            } catch (\Illuminate\Validation\ValidationException $refus) {
+                $this->addError('mode_rachat', $refus->validator->errors()->first('mode_rachat'));
+
+                return;
+            }
+        }
 
         $suivis = ['reference_facture', 'mois_previsionnel_paiement', 'observations', 'piece_justificative_path'];
 

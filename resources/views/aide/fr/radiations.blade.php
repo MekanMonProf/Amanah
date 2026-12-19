@@ -37,11 +37,29 @@
 </p>
 
 <p>
-    Le rachat est daté de la radiation <strong>plus le délai de radiation</strong>
-    (31 jours aujourd'hui, réglé sur la page des dividendes). Tant que ce délai court,
-    l'investisseur sortant touche encore le dividende de ses actions ; le Waqf prend
-    la suite le jour où il s'arrête. Aucun mois n'est ainsi payé deux fois, aucun
-    n'est perdu.
+    La date du rachat se choisit sur l'écran de radiation, sous
+    <strong>Rachat par le Waqf Dolel Xamxam</strong>. Chaque choix affiche la date
+    qu'il donne :
+</p>
+
+<ul>
+    <li><strong>Après le délai de radiation</strong> (choix par défaut, recommandé) : la
+        radiation plus le délai réglé sur la page des dividendes, 31 jours aujourd'hui.
+        L'investisseur sortant touche le dividende jusqu'à cette date, le Waqf à partir
+        d'elle : aucun mois n'est payé deux fois, aucun n'est perdu.</li>
+    <li><strong>Le jour de la radiation</strong> : le Waqf compte les actions tout de
+        suite. Pendant le délai, elles touchent le dividende deux fois, chez
+        l'investisseur sortant et chez le Waqf.</li>
+    <li><strong>Le jour du versement</strong> : le rachat n'est enregistré qu'au
+        versement qui solde le capital, et prend sa date. Jusque-là, l'historique
+        l'annonce sans le compter.</li>
+</ul>
+
+<p>
+    Le choix se change ensuite sur l'écran <strong>Corriger</strong> de la radiation,
+    tant que le dividende du mois du rachat n'a pas été distribué au Waqf. Un rachat
+    ne peut pas non plus tomber dans un mois déjà distribué : l'écran le refuse et
+    demande un autre moment.
 </p>
 
 <p>

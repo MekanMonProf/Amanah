@@ -4,10 +4,13 @@ namespace App\Support;
 
 use App\Models\AchatAction;
 use App\Models\AuditLog;
+use App\Models\BaremeDividende;
+use App\Models\EcritureCompteFinancier;
 use App\Models\Investisseur;
 use App\Models\ParametreDividende;
 use App\Models\Radiation;
 use Illuminate\Support\Carbon;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Le rachat des actions radiées par le Waqf Dolel Xamxam.
@@ -20,20 +23,77 @@ use Illuminate\Support\Carbon;
  * toujours son capital à son solde, et le module de paiement le lui remet. Le
  * rachat est un achat payé de l'extérieur — il ne touche pas le solde du Waqf.
  *
- * La date est celle où l'investisseur cesse de toucher le dividende. Une
- * action radiée le jour D compte encore pour lui tant que la fin du mois tombe
- * avant D + délai (voir CompteInvestissement::actionsRetenuesPourDividende) ;
- * le Waqf la détient à la fin d'un mois dès que ce mois finit à D + délai ou
- * après. Les deux périodes se touchent sans se recouvrir : aucune action n'est
- * payée deux fois, aucune ne manque un mois.
+ * Le moment du rachat se choisit radiation par radiation (demande du
+ * 19/12/2026) — voir MODES :
+ *
+ *   Après le délai : la radiation + le délai de radiation. C'est le choix par
+ *   défaut, et le seul qui ne paie aucun mois deux fois. Une action radiée le
+ *   jour D compte encore pour l'investisseur tant que la fin du mois tombe
+ *   avant D + délai (voir CompteInvestissement::actionsRetenuesPourDividende) ;
+ *   le Waqf la détient à la fin d'un mois dès que ce mois finit à D + délai ou
+ *   après. Les deux périodes se touchent sans se recouvrir.
+ *
+ *   Le jour de la radiation : le Waqf compte les actions tout de suite ;
+ *   pendant le délai, l'investisseur sortant les compte aussi.
+ *
+ *   Le jour du versement : le rachat n'existe qu'une fois le capital
+ *   entièrement versé. Jusque-là, les actions ne sont à personne.
  */
 class RachatParLeWaqf
 {
-    /** Le jour où le Waqf devient propriétaire des actions de cette radiation. */
-    public static function dateDuRachat(Radiation $radiation): Carbon
+    public const APRES_DELAI = 'apres_delai';
+    public const JOUR_RADIATION = 'jour_radiation';
+    public const JOUR_VERSEMENT = 'jour_versement';
+
+    /** Les trois moments possibles, dans l'ordre où l'écran les propose. */
+    public const MODES = [
+        self::APRES_DELAI => 'Après le délai de radiation',
+        self::JOUR_RADIATION => 'Le jour de la radiation',
+        self::JOUR_VERSEMENT => 'Le jour du versement',
+    ];
+
+    public static function delai(): int
     {
-        return $radiation->date_radiation->copy()
-            ->addDays(ParametreDividende::actuel()->delai_radiation_jours);
+        return (int) ParametreDividende::actuel()->delai_radiation_jours;
+    }
+
+    /**
+     * La date que donnerait un mode, pour une radiation à telle date. Null pour
+     * le jour du versement, qu'on ne connaît pas d'avance.
+     */
+    public static function dateSelon(string $mode, Carbon|string $dateRadiation): ?Carbon
+    {
+        $date = Carbon::parse($dateRadiation)->startOfDay();
+
+        return match ($mode) {
+            self::JOUR_RADIATION => $date,
+            self::JOUR_VERSEMENT => null,
+            default => $date->addDays(self::delai()),
+        };
+    }
+
+    /**
+     * Le jour où le Waqf devient propriétaire des actions de cette radiation.
+     * Null tant que, au jour du versement, le capital n'est pas entièrement versé.
+     */
+    public static function dateDuRachat(Radiation $radiation): ?Carbon
+    {
+        if (($radiation->mode_rachat ?? self::APRES_DELAI) !== self::JOUR_VERSEMENT) {
+            return self::dateSelon($radiation->mode_rachat ?? self::APRES_DELAI, $radiation->date_radiation);
+        }
+
+        $versement = self::dateDuVersementComplet($radiation);
+
+        if ($versement === null) {
+            return null;
+        }
+
+        // Un versement saisi après coup dans un mois déjà distribué ne peut pas
+        // y loger le rachat : ce dividende est versé. Le Waqf prend les actions
+        // au premier jour encore ouvert.
+        $libre = self::premierJourLibre();
+
+        return $libre !== null && $versement->lt($libre) ? $libre : $versement;
     }
 
     /**
@@ -48,8 +108,37 @@ class RachatParLeWaqf
     }
 
     /**
+     * Ce qui empêche de choisir ce mode pour cette radiation, en une phrase.
+     * Null quand rien ne l'empêche. Sert à la saisie comme à la correction.
+     */
+    public static function refusDuMode(string $mode, Carbon|string $dateRadiation, ?Radiation $radiation = null): ?string
+    {
+        if (! array_key_exists($mode, self::MODES)) {
+            return __("Choisissez le moment du rachat par le Waqf.");
+        }
+
+        // Le rachat déjà en place a peut-être servi au dividende du Waqf.
+        $rachat = $radiation?->rachat;
+
+        if ($rachat && ($verrou = $rachat->raisonDuVerrou())) {
+            return __("Le rachat :numero par le Waqf ne peut plus être repris : :raison", ['numero' => $rachat->numero_achat, 'raison' => $verrou]);
+        }
+
+        $date = $mode === self::JOUR_VERSEMENT && $radiation
+            ? self::dateDuRachat(tap(clone $radiation, fn ($r) => $r->mode_rachat = $mode))
+            : self::dateSelon($mode, $dateRadiation);
+
+        if ($date !== null && ($mois = self::moisServi($date))) {
+            return __("Le dividende de :periode a déjà été distribué au Waqf : un rachat à cette date le fausserait. Choisissez un autre moment.", ['periode' => $mois]);
+        }
+
+        return null;
+    }
+
+    /**
      * Enregistre le rachat d'une radiation. Ne fait rien si elle n'en appelle
-     * pas, ou si le rachat existe déjà — l'appel peut donc se répéter.
+     * pas, si sa date n'est pas encore connue, ou si le rachat existe déjà —
+     * l'appel peut donc se répéter, après chaque versement par exemple.
      */
     public static function pour(Radiation $radiation, ?int $userId = null): ?AchatAction
     {
@@ -63,8 +152,13 @@ class RachatParLeWaqf
             return $existant;
         }
 
-        $compte = Investisseur::waqfCaritatif()->compteOuCree('waqf');
         $date = self::dateDuRachat($radiation);
+
+        if ($date === null) {
+            return null;
+        }
+
+        $compte = Investisseur::waqfCaritatif()->compteOuCree('waqf');
 
         if ($date->toDateString() < $compte->date_ouverture->toDateString()) {
             $compte->update(['date_ouverture' => $date->toDateString()]);
@@ -98,6 +192,7 @@ class RachatParLeWaqf
                 'compte' => $compte->numero_compte,
                 'nombre_actions' => (int) $rachat->nombre_actions,
                 'radiation' => $radiation->numero_radiation,
+                'mode_rachat' => $radiation->mode_rachat ?? self::APRES_DELAI,
                 'date_achat' => $rachat->date_achat->toDateString(),
             ],
         );
@@ -105,9 +200,93 @@ class RachatParLeWaqf
         return $rachat;
     }
 
+    /**
+     * Change le moment du rachat d'une radiation déjà enregistrée. Le rachat
+     * en place est redaté, retiré (au jour du versement, tant que rien n'est
+     * versé) ou créé, selon le cas.
+     */
+    public static function changerMode(Radiation $radiation, string $mode, ?int $userId = null): void
+    {
+        $ancien = $radiation->mode_rachat ?? self::APRES_DELAI;
+
+        if ($mode === $ancien) {
+            return;
+        }
+
+        if ($refus = self::refusDuMode($mode, $radiation->date_radiation, $radiation)) {
+            throw ValidationException::withMessages(['mode_rachat' => $refus]);
+        }
+
+        $rachat = $radiation->rachat;
+        $dateAvant = $rachat?->date_achat?->toDateString();
+
+        $radiation->forceFill(['mode_rachat' => $mode])->save();
+        $nouvelleDate = self::dateDuRachat($radiation);
+
+        if ($rachat && $nouvelleDate === null) {
+            // Un rachat qui n'a encore servi à aucun dividende et que la règle
+            // ne justifie plus : il part, le journal garde sa trace.
+            $rachat->delete();
+        } elseif ($rachat) {
+            $rachat->forceFill(['date_achat' => $nouvelleDate->toDateString()])->save();
+        } else {
+            $rachat = self::pour($radiation, $userId);
+        }
+
+        AuditLog::enregistrer(
+            action: 'modification',
+            entite: 'radiation',
+            entiteId: $radiation->id,
+            avant: ['numero_radiation' => $radiation->numero_radiation, 'mode_rachat' => $ancien, 'date_rachat' => $dateAvant],
+            apres: ['mode_rachat' => $mode, 'date_rachat' => $nouvelleDate?->toDateString()],
+        );
+    }
+
     /** RACH- suivi du numéro de la radiation : on retrouve l'une par l'autre. */
     public static function numero(Radiation $radiation): string
     {
         return 'RACH-' . $radiation->numero_radiation;
+    }
+
+    /** Le jour où le capital de la radiation a été entièrement versé, s'il l'a été. */
+    private static function dateDuVersementComplet(Radiation $radiation): ?Carbon
+    {
+        $verse = 0.0;
+        $du = (float) $radiation->montant_total;
+
+        $versements = EcritureCompteFinancier::where('reference_type', 'radiations')
+            ->where('reference_id', $radiation->id)
+            ->where('type_ecriture', 'paiement')
+            ->orderBy('date_ecriture')->orderBy('id')
+            ->get(['montant', 'date_ecriture']);
+
+        foreach ($versements as $versement) {
+            $verse += abs((float) $versement->montant);
+
+            if ($verse + 0.005 >= $du) {
+                return Carbon::parse($versement->date_ecriture)->startOfDay();
+            }
+        }
+
+        return null;
+    }
+
+    /** Le premier jour après le dernier mois distribué au Waqf. */
+    private static function premierJourLibre(): ?Carbon
+    {
+        $dernier = BaremeDividende::where('categorie', 'waqf')->max('periode');
+
+        return $dernier ? Carbon::parse($dernier)->endOfMonth()->addDay()->startOfDay() : null;
+    }
+
+    /** Le mois distribué au Waqf où tomberait cette date, ou null. */
+    private static function moisServi(Carbon $date): ?string
+    {
+        $servi = BaremeDividende::where('categorie', 'waqf')
+            ->whereDate('periode', '>=', $date->copy()->startOfMonth()->toDateString())
+            ->orderBy('periode')
+            ->value('periode');
+
+        return $servi ? Carbon::parse($servi)->translatedFormat('F Y') : null;
     }
 }

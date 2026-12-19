@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\AchatAction;
+use App\Models\BaremeDividende;
 use App\Models\CompteInvestissement;
 use App\Models\Gestionnaire;
 use App\Models\Investisseur;
@@ -150,6 +151,83 @@ class RachatParLeWaqfTest extends TestCase
             ->assertSee($rachat->numero_achat);
     }
 
+    public function test_au_jour_de_la_radiation_le_rachat_porte_sa_date(): void
+    {
+        $radiation = $this->radiation($this->compteAvecActions(10), 3, '2027-03-10', RachatParLeWaqf::JOUR_RADIATION);
+
+        $this->assertSame('2027-03-10', RachatParLeWaqf::pour($radiation)->date_achat->toDateString());
+    }
+
+    public function test_au_jour_du_versement_le_rachat_attend_le_capital_entier(): void
+    {
+        $compte = $this->compteAvecActions(10);
+        $radiation = $this->radiation($compte, 4, '2027-03-10', RachatParLeWaqf::JOUR_VERSEMENT);
+        $compte->ajouterEcriture(type: 'radiation', montant: 100000, dateEcriture: '2027-03-10', referenceType: 'radiations', referenceId: $radiation->id);
+
+        $this->assertNull(RachatParLeWaqf::pour($radiation), 'Rien de versé : pas encore de rachat.');
+
+        $this->versement($compte, $radiation, 60000, '2027-03-20');
+        $this->assertNull(RachatParLeWaqf::pour($radiation), 'Un versement partiel ne suffit pas.');
+
+        $this->versement($compte, $radiation, 40000, '2027-04-05');
+        $rachat = RachatParLeWaqf::pour($radiation);
+
+        $this->assertNotNull($rachat);
+        $this->assertSame('2027-04-05', $rachat->date_achat->toDateString(), 'Le rachat prend la date du versement qui solde le capital.');
+    }
+
+    public function test_le_moment_du_rachat_se_change_tant_que_rien_n_est_servi(): void
+    {
+        $radiation = $this->radiation($this->compteAvecActions(10), 3, '2027-03-10');
+        RachatParLeWaqf::pour($radiation);
+
+        RachatParLeWaqf::changerMode($radiation->fresh(), RachatParLeWaqf::JOUR_RADIATION);
+        $this->assertSame('2027-03-10', $radiation->fresh()->rachat->date_achat->toDateString());
+
+        // Rien n'est versé : au jour du versement, le rachat n'a plus lieu d'être.
+        RachatParLeWaqf::changerMode($radiation->fresh(), RachatParLeWaqf::JOUR_VERSEMENT);
+        $this->assertNull($radiation->fresh()->rachat);
+
+        RachatParLeWaqf::changerMode($radiation->fresh(), RachatParLeWaqf::APRES_DELAI);
+        $this->assertSame('2027-04-10', $radiation->fresh()->rachat->date_achat->toDateString());
+        $this->assertSame(RachatParLeWaqf::APRES_DELAI, $radiation->fresh()->mode_rachat);
+    }
+
+    public function test_un_rachat_dans_un_mois_distribue_au_waqf_est_refuse(): void
+    {
+        BaremeDividende::create(['periode' => '2027-03-01', 'categorie' => 'waqf', 'benefice_par_action' => 1000]);
+
+        // À la saisie : le jour même tomberait en mars, déjà distribué.
+        $this->assertNotNull(RachatParLeWaqf::refusDuMode(RachatParLeWaqf::JOUR_RADIATION, '2027-03-10'));
+        $this->assertNull(RachatParLeWaqf::refusDuMode(RachatParLeWaqf::APRES_DELAI, '2027-03-10'), 'Avril reste ouvert.');
+
+        // Après coup : un rachat d'avril servi ne se redate plus.
+        BaremeDividende::create(['periode' => '2027-04-01', 'categorie' => 'waqf', 'benefice_par_action' => 1000]);
+        $radiation = $this->radiation($this->compteAvecActions(10), 3, '2027-03-10');
+        RachatParLeWaqf::pour($radiation);
+
+        $this->expectException(ValidationException::class);
+        RachatParLeWaqf::changerMode($radiation->fresh(), RachatParLeWaqf::JOUR_VERSEMENT);
+    }
+
+    public function test_les_ecrans_proposent_le_choix(): void
+    {
+        $compte = $this->compteAvecActions(10);
+        $radiation = $this->radiation($compte, 3, '2027-03-10');
+        $personnel = $this->personnel();
+
+        $this->actingAs($personnel)->get(route('radiations.creer', $compte))
+            ->assertOk()->assertSee('Rachat par le Waqf Dolel Xamxam')->assertSee('Le jour du versement');
+
+        $this->actingAs($personnel)->get(route('radiations.modifier', $radiation))
+            ->assertOk()->assertSee('Rachat par le Waqf Dolel Xamxam');
+    }
+
+    private function versement(CompteInvestissement $compte, Radiation $radiation, float $montant, string $date): void
+    {
+        $compte->ajouterEcriture(type: 'paiement', montant: -$montant, dateEcriture: $date, referenceType: 'radiations', referenceId: $radiation->id);
+    }
+
     private function compteAvecActions(int $actions): CompteInvestissement
     {
         $investisseur = Investisseur::create([
@@ -180,7 +258,7 @@ class RachatParLeWaqfTest extends TestCase
         return $compte;
     }
 
-    private function radiation(CompteInvestissement $compte, int $actions, string $date): Radiation
+    private function radiation(CompteInvestissement $compte, int $actions, string $date, string $mode = RachatParLeWaqf::APRES_DELAI): Radiation
     {
         return $compte->radiations()->create([
             'numero_radiation' => 'RAD-T' . random_int(10000, 99999),
@@ -188,6 +266,7 @@ class RachatParLeWaqfTest extends TestCase
             'nombre_actions_radiees' => $actions,
             'prix_unitaire_action' => 25000,
             'montant_total' => 25000 * $actions,
+            'mode_rachat' => $mode,
         ]);
     }
 

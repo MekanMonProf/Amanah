@@ -39,6 +39,10 @@ class RadiationCreate extends Component
     #[Validate('nullable|string|max:1000')]
     public string $observations = '';
 
+    /** Le moment où le Waqf devient propriétaire des actions — voir RachatParLeWaqf::MODES. */
+    #[Validate('required|in:apres_delai,jour_radiation,jour_versement')]
+    public string $mode_rachat = \App\Support\RachatParLeWaqf::APRES_DELAI;
+
     public int $actionsDetenues = 0;
     public bool $radiationAutorisee = true;
 
@@ -84,6 +88,12 @@ class RadiationCreate extends Component
         ));
     }
 
+    /** Le Waqf ne se rachète pas à lui-même : pas de choix à faire sur ses comptes. */
+    public function getWaqfRacheteProperty(): bool
+    {
+        return ! $this->compte->investisseur->estWaqfCaritatif();
+    }
+
     public function getMontantTotalProperty(): float
     {
         return ($this->nombre_actions_radiees ?? 0) * ($this->prix_unitaire ?? 0);
@@ -101,6 +111,12 @@ class RadiationCreate extends Component
 
         if ($this->nombre_actions_radiees > $this->actionsDetenues) {
             $this->addError('nombre_actions_radiees', __("Impossible de radier plus d'actions que détenues (:detenues).", ['detenues' => $this->actionsDetenues]));
+            return;
+        }
+
+        // Le rachat ne doit pas tomber dans un mois déjà distribué au Waqf.
+        if ($this->waqfRachete && ($refus = \App\Support\RachatParLeWaqf::refusDuMode($this->mode_rachat, $this->date_radiation))) {
+            $this->addError('mode_rachat', $refus);
             return;
         }
 
@@ -125,6 +141,7 @@ class RadiationCreate extends Component
             'piece_justificative_path' => $cheminPiece,
             'mois_previsionnel_paiement' => $this->mois_previsionnel_paiement ?: null,
             'observations' => $this->observations ?: null,
+            'mode_rachat' => $this->mode_rachat,
         ]);
 
         // Le capital radié devient disponible sur le compte financier — il sera ensuite
@@ -145,7 +162,8 @@ class RadiationCreate extends Component
         $rachat = \App\Support\RachatParLeWaqf::pour($radiation, Auth::id());
 
         session()->flash('succes', "Radiation {$radiation->numero_radiation} enregistrée : {$this->nombre_actions_radiees} action(s), {$montant} CFA crédités en attente de versement."
-            . ($rachat ? " Rachat par le Waqf {$rachat->numero_achat} au {$rachat->date_achat->format('d/m/Y')}." : ''));
+            . ($rachat ? " Rachat par le Waqf {$rachat->numero_achat} au {$rachat->date_achat->format('d/m/Y')}." : '')
+            . (! $rachat && $this->waqfRachete ? ' Le Waqf rachètera ces actions au versement complet du capital.' : ''));
 
         \App\Models\AuditLog::enregistrer(
             action: 'creation',

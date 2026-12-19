@@ -51,7 +51,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
                 <label class="text-sm text-gray-600">{{ __("Date de la radiation") }}</label>
-                <input type="date" wire:model="date_radiation" class="w-full border rounded px-3 py-2">
+                <input type="date" wire:model.live="date_radiation" class="w-full border rounded px-3 py-2">
                 @error('date_radiation') <span class="text-red-600 text-sm">{{ $message }}</span> @enderror
             </div>
             <div>
@@ -59,6 +59,10 @@
                 <input type="date" wire:model="mois_previsionnel_paiement" class="w-full border rounded px-3 py-2">
             </div>
         </div>
+
+        @if ($this->waqfRachete)
+            <x-choix-rachat :date-radiation="$date_radiation" :choisi="$mode_rachat" />
+        @endif
 
         <div>
             <label class="text-sm text-gray-600">{{ __("Référence") }}</label>

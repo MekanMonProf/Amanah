@@ -37,10 +37,29 @@
 </p>
 
 <p>
-    The buyback is dated at the redemption <strong>plus the redemption period</strong>
-    (31 days today, set on the dividends page). While that period runs, the outgoing
-    investor still receives the dividend on the shares; the Waqf takes over the day it
-    ends. No month is paid twice, none is lost.
+    The buyback date is chosen on the redemption screen, under
+    <strong>Buyback by the Waqf Dolel Xamxam</strong>. Each choice shows the date it
+    gives:
+</p>
+
+<ul>
+    <li><strong>After the redemption period</strong> (default, recommended): the
+        redemption plus the period set on the dividends page, 31 days today. The
+        outgoing investor receives the dividend until that date, the Waqf from it
+        onward: no month is paid twice, none is lost.</li>
+    <li><strong>On the redemption day</strong>: the Waqf counts the shares at once.
+        During the period, they receive the dividend twice, with the outgoing investor
+        and with the Waqf.</li>
+    <li><strong>On the payment day</strong>: the buyback is only recorded with the
+        payment that settles the capital, and takes its date. Until then, the history
+        announces it without counting it.</li>
+</ul>
+
+<p>
+    The choice can be changed afterwards on the redemption's <strong>Correct</strong>
+    screen, as long as the dividend for the buyback month has not been distributed to
+    the Waqf. A buyback cannot fall in an already distributed month either: the screen
+    refuses and asks for another moment.
 </p>
 
 <p>

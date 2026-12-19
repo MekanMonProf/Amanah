@@ -121,6 +121,16 @@ class PaiementCreate extends Component
             pieceJustificativePath: $cheminPreuve,
         );
 
+        // Une radiation rachetée « au jour du versement » attend ce moment :
+        // le versement qui solde son capital crée le rachat par le Waqf.
+        if ($this->radiationId) {
+            $radiation = \App\Models\Radiation::where('compte_id', $this->compte->id)->find($this->radiationId);
+
+            if ($radiation) {
+                \App\Support\RachatParLeWaqf::pour($radiation, Auth::id());
+            }
+        }
+
         session()->flash('succes', __("Paiement de :montant enregistré.", ['montant' => \App\Support\Montant::avecDevise($this->montant)]));
 
         \App\Models\AuditLog::enregistrer(

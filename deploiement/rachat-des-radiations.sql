@@ -3,7 +3,9 @@
 -- (règle de gestion du 18/12/2026)
 --
 -- 1. Prépare la table des achats : un type « rachat », et le lien vers la
---    radiation rachetée.
+--    radiation rachetée ; et la table des radiations : le moment du rachat,
+--    choisi à chaque radiation (après le délai, le jour même, au versement).
+--    Les radiations existantes prennent « après le délai ».
 -- 2. Rattrape les radiations depuis la dernière distribution de dividendes :
 --    chacune reçoit son rachat par le Waqf, sur le compte waqf du Waqf, daté
 --    de la radiation + le délai de radiation (31 jours aujourd'hui). Seules
@@ -42,12 +44,31 @@ PREPARE requete FROM @poser;
 EXECUTE requete;
 DEALLOCATE PREPARE requete;
 
+SET @manque := (
+    SELECT COUNT(*) = 0 FROM information_schema.COLUMNS
+     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'radiations'
+       AND COLUMN_NAME = 'mode_rachat');
+
+SET @poser := IF(@manque,
+    'ALTER TABLE `radiations`
+        ADD COLUMN `mode_rachat` ENUM(''apres_delai'',''jour_radiation'',''jour_versement'') NOT NULL DEFAULT ''apres_delai'' COMMENT ''Quand le Waqf devient propriétaire des actions radiées.''',
+    'DO 0');
+
+PREPARE requete FROM @poser;
+EXECUTE requete;
+DEALLOCATE PREPARE requete;
+
 SET @lot := (SELECT COALESCE(MAX(batch), 0) + 1 FROM `migrations`);
 
 INSERT INTO `migrations` (`migration`, `batch`)
 SELECT '2026_12_19_090000_ouvre_le_rachat_des_radiations_par_le_waqf', @lot FROM DUAL
  WHERE NOT EXISTS (SELECT 1 FROM `migrations`
                     WHERE `migration` = '2026_12_19_090000_ouvre_le_rachat_des_radiations_par_le_waqf');
+
+INSERT INTO `migrations` (`migration`, `batch`)
+SELECT '2026_12_19_100000_ajoute_le_mode_de_rachat_aux_radiations', @lot FROM DUAL
+ WHERE NOT EXISTS (SELECT 1 FROM `migrations`
+                    WHERE `migration` = '2026_12_19_100000_ajoute_le_mode_de_rachat_aux_radiations');
 
 
 -- ---- 2. Le rattrapage ----------------------------------------------------
@@ -96,6 +117,7 @@ JOIN (
 ) n ON n.id = c.investisseur_id
 WHERE @waqf_compte IS NOT NULL
   AND r.annule_le IS NULL
+  AND r.mode_rachat = 'apres_delai'
   AND c.investisseur_id <> @waqf_investisseur
   AND DATE_ADD(r.date_radiation, INTERVAL @delai DAY) > @fin_dernier_mois
   AND NOT EXISTS (SELECT 1 FROM achats_actions a WHERE a.radiation_id = r.id)
@@ -128,8 +150,7 @@ SELECT NULL, 'creation', 'achat', NULL, NULL,
 SELECT
     DATABASE() AS base,
     (SELECT COUNT(*) FROM information_schema.COLUMNS
-      WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'achats_actions'
-        AND COLUMN_NAME = 'radiation_id') AS structure_prete,
+      WHERE (TABLE_SCHEMA, TABLE_NAME, COLUMN_NAME) IN ((DATABASE(), 'achats_actions', 'radiation_id'), (DATABASE(), 'radiations', 'mode_rachat'))) = 2 AS structure_prete,
     (SELECT numero_compte FROM comptes_investissement WHERE id = @waqf_compte) AS compte_du_waqf,
     @dernier_mois AS dernier_mois_distribue,
     @delai AS delai_jours,

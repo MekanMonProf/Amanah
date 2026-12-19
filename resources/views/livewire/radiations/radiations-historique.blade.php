@@ -70,6 +70,8 @@
                                 <div class="text-xs text-primaire-700">
                                     {{ __("Rachetées par le Waqf : :numero, au :date", ['numero' => $radiation->rachat->numero_achat, 'date' => $radiation->rachat->date_achat->format('d/m/Y')]) }}
                                 </div>
+                            @elseif (! $radiation->estAnnulee() && $radiation->mode_rachat === \App\Support\RachatParLeWaqf::JOUR_VERSEMENT)
+                                <div class="text-xs text-gray-500">{{ __("Rachat par le Waqf au versement complet du capital") }}</div>
                             @endif
                         </td>
                         <td class="py-1 text-end">{{ \App\Support\Montant::format($radiation->nombre_actions_radiees) }}</td>

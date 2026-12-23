@@ -68,6 +68,15 @@
     history, each line shows its buyback and its date.
 </p>
 
+<p>
+    On the Waqf's file, the purchase history shows each buyback under the type
+    <strong>Buyback by the Waqf</strong>, with its <strong>origin</strong>: the
+    redemption, the departing investor and their account, linked to their file. The
+    type filter offers "Buyback by the Waqf" to show only those, and the search finds a
+    buyback by the redemption number or the investor's name. The CSV and PDF exports
+    carry the same origin.
+</p>
+
 <p class="note">
     <strong>The buyback follows the redemption.</strong> It cannot be cancelled on its
     own or change category: cancelling the redemption cancels it too. If the dividend

@@ -3,6 +3,7 @@
 namespace App\Livewire\Achats;
 
 use App\Models\CompteInvestissement;
+use App\Support\RechercheProvenance;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -69,14 +70,17 @@ class AchatsHistorique extends Component
         // numéros. La portée globale les écarte partout où l'on compte, et on
         // la lève ici seulement.
         $query = $this->compte->achats()->withoutGlobalScopes()
-            ->with('offertPar', 'compte.investisseur', 'annulePar', 'pieces');
+            ->with('offertPar', 'compte.investisseur', 'annulePar', 'pieces', 'radiation.compte.investisseur');
 
         if ($this->recherche) {
             $query->where(function ($q) {
                 $q->where('numero_achat', 'like', "%{$this->recherche}%")
                   ->orWhere('reference_facture', 'like', "%{$this->recherche}%")
                   ->orWhere('mode_paiement', 'like', "%{$this->recherche}%")
-                  ->orWhere('present_pour', 'like', "%{$this->recherche}%");
+                  ->orWhere('present_pour', 'like', "%{$this->recherche}%")
+                  // Un rachat se retrouve par sa provenance : le numéro de la
+                  // radiation, ou le nom de l'investisseur sortant.
+                  ->orWhereHas('radiation', fn ($r) => RechercheProvenance::appliquer($r, $this->recherche));
             });
         }
 
@@ -94,6 +98,11 @@ class AchatsHistorique extends Component
 
         $achats = $query->orderBy($this->tri, $this->direction)->paginate(10, pageName: $this->nomDePage());
 
-        return view('livewire.achats.achats-historique', ['achats' => $achats]);
+        // Le type « Rachat » n'est proposé qu'aux comptes qui en portent : sur
+        // les autres, il ne filtrerait jamais rien.
+        $aDesRachats = $this->filtreType === 'rachat'
+            || $this->compte->achats()->withoutGlobalScopes()->where('type_achat', 'rachat')->exists();
+
+        return view('livewire.achats.achats-historique', ['achats' => $achats, 'aDesRachats' => $aDesRachats]);
     }
 }

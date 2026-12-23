@@ -37,13 +37,14 @@ class ExportController extends Controller
     {
         $this->assurerAccesGestionnairePourCompte($compte);
 
-        $query = $compte->achats()->getQuery();
+        $query = $compte->achats()->getQuery()->with('radiation.compte.investisseur');
 
         if ($recherche = $request->query('recherche')) {
             $query->where(function ($q) use ($recherche) {
                 $q->where('numero_achat', 'like', "%{$recherche}%")
                   ->orWhere('reference_facture', 'like', "%{$recherche}%")
-                  ->orWhere('mode_paiement', 'like', "%{$recherche}%");
+                  ->orWhere('mode_paiement', 'like', "%{$recherche}%")
+                  ->orWhereHas('radiation', fn ($r) => \App\Support\RechercheProvenance::appliquer($r, $recherche));
             });
         }
         if ($type = $request->query('type')) {
@@ -66,9 +67,9 @@ class ExportController extends Controller
         return response()->streamDownload(function () use ($achats) {
             $flux = fopen('php://output', 'w');
             fwrite($flux, self::BOM);
-            fputcsv($flux, ['N° achat', 'Date', 'Type', 'Actions', 'Prix unitaire', 'Montant', 'Mode paiement', 'Référence'], ';');
+            fputcsv($flux, ['N° achat', 'Date', 'Type', 'Actions', 'Prix unitaire', 'Montant', 'Mode paiement', 'Référence', 'Provenance'], ';');
             foreach ($achats as $a) {
-                fputcsv($flux, [$a->numero_achat, $a->date_achat->format('d/m/Y'), $a->type_achat, $a->nombre_actions, $a->prix_unitaire, $a->montant, $a->mode_paiement, $a->reference_facture], ';');
+                fputcsv($flux, [$a->numero_achat, $a->date_achat->format('d/m/Y'), $a->type_achat, $a->nombre_actions, $a->prix_unitaire, $a->montant, $a->mode_paiement, $a->reference_facture, $a->provenanceEnFrancais()], ';');
             }
             fclose($flux);
         }, 'achats_' . $compte->numero_compte . '_' . now()->format('Y-m-d') . '.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
@@ -300,14 +301,14 @@ class ExportController extends Controller
 
     public function achatsGlobalCsv(Request $request)
     {
-        $query = \App\Models\AchatAction::with('compte.investisseur')->orderBy('date_achat');
+        $query = \App\Models\AchatAction::with('compte.investisseur', 'radiation.compte.investisseur')->orderBy('date_achat');
         $this->limiterAuPortefeuilleGestionnaire($query);
         $achats = $this->filtresDates($request, $query, 'date_achat')->get();
 
         return response()->streamDownload(function () use ($achats) {
             $flux = fopen('php://output', 'w');
             fwrite($flux, self::BOM);
-            fputcsv($flux, ['Investisseur', 'Identifiant', 'Compte', 'Catégorie', 'N° achat', 'Date', 'Type', 'Actions', 'Prix unitaire', 'Montant', 'Mode paiement'], ';');
+            fputcsv($flux, ['Investisseur', 'Identifiant', 'Compte', 'Catégorie', 'N° achat', 'Date', 'Type', 'Actions', 'Prix unitaire', 'Montant', 'Mode paiement', 'Provenance'], ';');
             foreach ($achats as $a) {
                 fputcsv($flux, [
                     $a->compte->investisseur->nomAffiche(),
@@ -315,6 +316,7 @@ class ExportController extends Controller
                     $a->compte->numero_compte, $a->compte->categorie,
                     $a->numero_achat, $a->date_achat->format('d/m/Y'), $a->type_achat,
                     $a->nombre_actions, $a->prix_unitaire, $a->montant, $a->mode_paiement,
+                    $a->provenanceEnFrancais(),
                 ], ';');
             }
             fclose($flux);
@@ -323,7 +325,7 @@ class ExportController extends Controller
 
     public function achatsGlobalPdf(Request $request)
     {
-        $query = \App\Models\AchatAction::with('compte.investisseur')->orderBy('date_achat');
+        $query = \App\Models\AchatAction::with('compte.investisseur', 'radiation.compte.investisseur')->orderBy('date_achat');
         $this->limiterAuPortefeuilleGestionnaire($query);
         $achats = $this->filtresDates($request, $query, 'date_achat')->get();
 

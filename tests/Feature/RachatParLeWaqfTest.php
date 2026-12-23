@@ -139,6 +139,42 @@ class RachatParLeWaqfTest extends TestCase
         Annulation::achat($rachat, 'Je ne veux pas de ce rachat', $this->personnel()->id);
     }
 
+    public function test_la_fiche_du_waqf_montre_la_provenance_de_chaque_rachat(): void
+    {
+        $compte = $this->compteAvecActions(10);
+        $radiation = $this->radiation($compte, 3, '2027-03-10');
+        $rachat = RachatParLeWaqf::pour($radiation);
+        $personnel = $this->personnel();
+        $provenance = 'Radiation ' . $radiation->numero_radiation . ' — Essai Rachat (' . $compte->numero_compte . ')';
+
+        $this->assertSame($provenance, $rachat->fresh()->provenanceEnFrancais());
+
+        $this->actingAs($personnel)
+            ->get(route('investisseurs.show', $rachat->compte->investisseur_id))
+            ->assertOk()
+            ->assertSee('<option value="rachat">', false)
+            ->assertSee($provenance)
+            ->assertSee(route('investisseurs.show', $compte->investisseur_id));
+
+        $csv = $this->actingAs($personnel)
+            ->get(route('export.achats.csv', ['compte' => $rachat->compte_id, 'type' => 'rachat', 'recherche' => $radiation->numero_radiation]))
+            ->assertOk()
+            ->streamedContent();
+
+        $this->assertStringContainsString($rachat->numero_achat, $csv, 'La recherche par numéro de radiation doit retrouver le rachat.');
+        $this->assertStringContainsString($provenance, $csv);
+    }
+
+    public function test_le_filtre_rachat_n_apparait_que_sur_un_compte_qui_en_porte(): void
+    {
+        $compte = $this->compteAvecActions(10);
+
+        $this->actingAs($this->personnel())
+            ->get(route('investisseurs.show', $compte->investisseur_id))
+            ->assertOk()
+            ->assertDontSee('<option value="rachat">', false);
+    }
+
     public function test_la_fiche_de_la_radiation_montre_son_rachat(): void
     {
         $compte = $this->compteAvecActions(10);

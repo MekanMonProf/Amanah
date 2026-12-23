@@ -68,6 +68,15 @@
     radiations, chaque ligne indique son rachat et sa date.
 </p>
 
+<p>
+    Sur la fiche du Waqf, l'historique des achats montre chaque rachat sous le type
+    <strong>Rachat par le Waqf</strong>, avec sa <strong>provenance</strong> : la
+    radiation, l'investisseur sortant et son compte, en lien vers sa fiche. Le filtre
+    des types propose « Rachat par le Waqf » pour ne voir qu'eux, et la recherche
+    retrouve un rachat par le numéro de la radiation ou le nom de l'investisseur. Les
+    exports CSV et PDF portent la même provenance.
+</p>
+
 <p class="note">
     <strong>Le rachat suit la radiation.</strong> Il ne s'annule pas seul et ne change
     pas de catégorie : annuler la radiation l'annule avec elle. Si le dividende du mois

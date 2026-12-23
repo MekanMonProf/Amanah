@@ -1,7 +1,7 @@
 <div>
     <div class="flex flex-col sm:flex-row gap-2 mb-3">
         <input type="text" wire:model.live.debounce.300ms="recherche"
-               placeholder="{{ __('Rechercher (n°, référence, paiement)...') }}"
+               placeholder="{{ $aDesRachats ? __('Rechercher (n°, référence, provenance)...') : __('Rechercher (n°, référence, paiement)...') }}"
                class="border rounded px-3 py-1.5 text-sm w-full sm:w-64">
 
         <select wire:model.live="filtreType" class="border rounded px-3 py-1.5 text-sm">
@@ -10,6 +10,9 @@
             <option value="rajout">{{ __("Rajout") }}</option>
             <option value="complement">{{ __("Complément") }}</option>
             <option value="benefice">{{ __("Bénéfice") }}</option>
+            @if ($aDesRachats)
+                <option value="rachat">{{ __("Rachat par le Waqf") }}</option>
+            @endif
         </select>
 
         <input type="date" wire:model.live="dateDebut" class="border rounded px-3 py-1.5 text-sm" title="Du">
@@ -71,6 +74,15 @@
                             @if ($achat->estUnPresent())
                                 <span class="block text-xs text-primaire-700">
                                     {{ $achat->formulePresentMajuscule() }} {{ $achat->present_pour }}{{ $achat->lien_avec_donateur ? ' (' . $achat->lien_avec_donateur . ')' : '' }}{{ $achat->offertPar ? ' — ' . __('offert par :donateur', ['donateur' => $achat->offertPar->nomAffiche()]) : '' }}
+                                </span>
+                            @endif
+                            @if ($provenance = $achat->provenance())
+                                <span class="block text-xs text-primaire-700">
+                                    @if ($achat->radiation->compte)
+                                        <a href="{{ route('investisseurs.show', $achat->radiation->compte->investisseur_id) }}" wire:navigate class="hover:underline">{{ __(\App\Models\AchatAction::PROVENANCE, $provenance) }}</a>
+                                    @else
+                                        {{ __(\App\Models\AchatAction::PROVENANCE, $provenance) }}
+                                    @endif
                                 </span>
                             @endif
                         </td>

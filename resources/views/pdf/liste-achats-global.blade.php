@@ -42,7 +42,7 @@
                     <td>{{ \App\Support\Libelles::categorie($a->compte->categorie) }}</td>
                     <td>{{ $a->numero_achat }}</td>
                     <td>{{ $a->date_achat->format('d/m/Y') }}</td>
-                    <td>{{ \App\Support\Libelles::typeAchat($a->type_achat) }}</td>
+                    <td>{{ \App\Support\Libelles::typeAchat($a->type_achat) }}@if ($a->estUnRachat() && $a->provenanceEnFrancais() !== '')<br><span style="font-size: 85%; color: #555;">{{ $a->provenanceEnFrancais() }}</span>@endif</td>
                     <td class="text-right">{{ number_format($a->nombre_actions, 0, ',', ' ') }}</td>
                     <td class="text-right">{{ number_format($a->prix_unitaire, 0, ',', ' ') }}</td>
                     <td class="text-right">{{ number_format($a->montant, 0, ',', ' ') }}</td>

@@ -138,6 +138,43 @@ class AchatAction extends Model
         return $this->belongsTo(Radiation::class, 'radiation_id')->withoutGlobalScopes();
     }
 
+    /** Gabarit de la provenance d'un rachat, à rendre avec provenance(). */
+    public const PROVENANCE = 'Radiation :numero — :investisseur (:compte)';
+
+    /**
+     * D'où vient un rachat par le Waqf : la radiation et l'investisseur sortant.
+     * Null pour tout autre achat. Les paramètres se rendent avec le gabarit
+     * PROVENANCE, traduit à l'écran, en français dans les exports.
+     *
+     * @return array{numero: string, investisseur: string, compte: string}|null
+     */
+    public function provenance(): ?array
+    {
+        if (! $this->estUnRachat() || ! $this->radiation) {
+            return null;
+        }
+
+        $compte = $this->radiation->compte;
+
+        return [
+            'numero' => $this->radiation->numero_radiation,
+            'investisseur' => $compte?->investisseur?->nomAffiche() ?? '—',
+            'compte' => $compte?->numero_compte ?? '—',
+        ];
+    }
+
+    /** La provenance en français, pour les exports ; chaîne vide hors rachat. */
+    public function provenanceEnFrancais(): string
+    {
+        $parametres = $this->provenance();
+
+        return $parametres === null ? '' : strtr(self::PROVENANCE, [
+            ':numero' => $parametres['numero'],
+            ':investisseur' => $parametres['investisseur'],
+            ':compte' => $parametres['compte'],
+        ]);
+    }
+
     public function estEnMemoire(): bool
     {
         return $this->estUnPresent() && $this->type_present === 'memoire';

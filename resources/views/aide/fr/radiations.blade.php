@@ -74,7 +74,8 @@
     radiation, l'investisseur sortant et son compte, en lien vers sa fiche. Le filtre
     des types propose « Rachat par le Waqf » pour ne voir qu'eux, et la recherche
     retrouve un rachat par le numéro de la radiation ou le nom de l'investisseur. Les
-    exports CSV et PDF portent la même provenance.
+    exports CSV et PDF, comme l'attestation d'achat du rachat, portent la même
+    provenance.
 </p>
 
 <p class="note">

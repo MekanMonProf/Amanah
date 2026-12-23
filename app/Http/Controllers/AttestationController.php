@@ -29,7 +29,7 @@ class AttestationController extends Controller
 
     public function achat(AchatAction $achat)
     {
-        $achat->load('compte.investisseur', 'offertPar');
+        $achat->load('compte.investisseur', 'offertPar', 'radiation.compte.investisseur');
 
         // Une present (hommage à un défunt ou cadeau à un vivant) est portée au compte du Waqf :
         // c'est le donateur, et non le titulaire du compte, qui a droit à l'attestation.
@@ -106,7 +106,10 @@ class AttestationController extends Controller
             $requete->where('offert_par_investisseur_id', $achat->offert_par_investisseur_id);
         }
 
-        return $requete->orderBy('date_achat')->orderBy('id')->get()
+        // La provenance de chaque rachat s'écrit dans la liste : chargée d'avance,
+        // sans quoi le compte du Waqf, qui en porte des dizaines, ferait une
+        // requête par ligne.
+        return $requete->with('radiation.compte.investisseur')->orderBy('date_achat')->orderBy('id')->get()
             // Un achat saisi après celui-ci, mais daté du même jour, se glisse
             // sinon dans un document censé lui être antérieur.
             ->reject(fn (AchatAction $ligne) => $ligne->date_achat->toDateString() === $achat->date_achat->toDateString()

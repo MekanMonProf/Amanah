@@ -165,6 +165,26 @@ class RachatParLeWaqfTest extends TestCase
         $this->assertStringContainsString($provenance, $csv);
     }
 
+    public function test_l_attestation_d_un_rachat_en_dit_la_provenance(): void
+    {
+        $compte = $this->compteAvecActions(10);
+        $radiation = $this->radiation($compte, 3, '2027-03-10');
+        $rachat = RachatParLeWaqf::pour($radiation);
+
+        // Le PDF compresse son texte : on retient les données passées à la vue
+        // pour la rendre en HTML et y lire la ligne.
+        $donnees = null;
+        \Illuminate\Support\Facades\View::composer('pdf.attestation-achat', function ($vue) use (&$donnees) {
+            $donnees ??= $vue->getData();
+        });
+
+        $this->actingAs($this->personnel())->get(route('achats.attestation', $rachat))->assertOk();
+
+        $html = view('pdf.attestation-achat', $donnees)->render();
+        $this->assertStringContainsString('Provenance', $html);
+        $this->assertStringContainsString('Radiation ' . $radiation->numero_radiation . ' — Essai Rachat (' . $compte->numero_compte . ')', $html);
+    }
+
     public function test_le_filtre_rachat_n_apparait_que_sur_un_compte_qui_en_porte(): void
     {
         $compte = $this->compteAvecActions(10);

@@ -107,6 +107,14 @@
             <td class="label">{{ $achat->estUnReinvestissement() ? "Nature de l'opération" : "Type d'achat" }}</td>
             <td>{{ $achat->estUnReinvestissement() ? 'Réinvestissement de dividendes' : \App\Support\Libelles::typeAchat($achat->type_achat) }}</td>
         </tr>
+        {{-- Un rachat par le Waqf dit d'où viennent les actions : la radiation
+             rachetée et l'investisseur sortant. --}}
+        @if ($achat->provenanceEnFrancais() !== '')
+            <tr>
+                <td class="label">Provenance</td>
+                <td>{{ $achat->provenanceEnFrancais() }}</td>
+            </tr>
+        @endif
         <tr>
             <td class="label">Nombre d'actions</td>
             <td>{{ number_format($achat->nombre_actions, 0, ',', ' ') }}</td>
@@ -165,6 +173,9 @@
                             {{ $ligne->estUnReinvestissement()
                                 ? 'Réinvestissement'
                                 : \App\Support\Libelles::typeAchat($ligne->type_achat) }}
+                            @if ($ligne->provenanceEnFrancais() !== '')
+                                <br><span style="font-size: 85%; color: #555;">{{ $ligne->provenanceEnFrancais() }}</span>
+                            @endif
                         </td>
                         <td class="chiffre">{{ number_format($ligne->nombre_actions, 0, ',', ' ') }}</td>
                         <td class="chiffre">{{ number_format($ligne->prix_unitaire, 0, ',', ' ') }}</td>

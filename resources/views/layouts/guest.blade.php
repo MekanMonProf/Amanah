@@ -69,7 +69,7 @@
                         <a href="https://www.waqfdolelxamxam.sn" target="_blank" rel="noopener noreferrer"
                            class="transition hover:text-white/70 hover:underline">www.waqfdolelxamxam.sn</a>
                     </p>
-                    <p>{{ __("© :annee by Mekan", ['annee' => now()->year]) }}</p>
+                    <p>© {{ now()->year }} And Dox S.A.</p>
                 </div>
             </div>
 

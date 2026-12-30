@@ -84,8 +84,17 @@ async function toucher(p, cible, options = {}) {
 }
 
 async function saisir(p, selecteur, texte) {
-  await toucher(p, selecteur);
-  await p.locator(selecteur).first().pressSequentially(texte, { delay: 55 });
+  const champ = p.locator(selecteur).first();
+  // Une page qui finit de se charger peut vider un champ juste rempli :
+  // on vérifie, et on recommence au besoin.
+  for (let essai = 0; essai < 3; essai++) {
+    await toucher(p, selecteur);
+    await champ.fill('');
+    await champ.pressSequentially(texte, { delay: 55 });
+    await pause(300);
+    if ((await champ.inputValue()) === texte) return;
+  }
+  throw new Error(`Le champ ${selecteur} ne garde pas sa saisie.`);
 }
 
 async function defilerVers(p, selecteur, marge = 90) {
@@ -154,11 +163,19 @@ const SCENES = [
 
   { id: '06-connexion', legende: t('Saisissez votre email ou téléphone, puis votre mot de passe'),
     voix: t("Pour vous connecter, saisissez votre email ou votre numéro de téléphone, puis votre mot de passe, et {touchez} : se connecter."),
-    avant: async (p) => { await toucher(p, 'a:has-text("Retour à la connexion")'); await p.waitForLoadState('networkidle'); },
+    avant: async (p) => {
+      await toucher(p, 'a:has-text("Retour à la connexion")');
+      await p.waitForURL('**/login');
+      await p.waitForLoadState('networkidle');
+      await pause(600);
+    },
     pendant: async (p) => {
       await saisir(p, 'input[type=text]', IDENTIFIANT);
       await saisir(p, 'input[type=password]', MDP);
       await pause(500);
+      if ((await p.locator('input[type=text]').first().inputValue()) !== IDENTIFIANT) {
+        await saisir(p, 'input[type=text]', IDENTIFIANT);
+      }
       await toucher(p, 'button:has-text("Se connecter")');
       await p.waitForURL('**/mot-de-passe/changer-obligatoire');
     } },
@@ -307,7 +324,15 @@ async function tourner() {
     await sousTitre(p, s.legende);
     s.debut = (Date.now() - t0) / 1000;
     const fin = Date.now() + s.duree * 1000 + 700;
-    if (s.pendant) await s.pendant(p);
+    if (s.pendant) {
+      try {
+        await s.pendant(p);
+      } catch (e) {
+        // L'écran au moment de l'échec dit presque toujours pourquoi.
+        await p.screenshot({ path: path.join(ICI, `echec-${FORMAT}-${s.id}.png`) }).catch(() => {});
+        throw e;
+      }
+    }
     const reste = fin - Date.now();
     if (reste > 0) await pause(reste);
     console.log(`${s.id}  début ${s.debut.toFixed(1)} s  voix ${s.duree.toFixed(1)} s`);
@@ -321,14 +346,27 @@ async function tourner() {
 
 // ---- Montage ----------------------------------------------------------------
 function monter(video) {
+  const derniere = SCENES[SCENES.length - 1];
+  const fin = derniere.debut + derniere.duree + 2;
+  const provisoire = SORTIE.replace(/\.mp4$/, '.en-cours.mp4');
   const args = ['-y', '-loglevel', 'error', '-i', video];
   SCENES.forEach((s) => args.push('-i', s.wav));
   const pistes = SCENES.map((s, i) => `[${i + 1}:a]adelay=${Math.round(s.debut * 1000)}:all=1[a${i}]`).join(';');
   const melange = SCENES.map((_, i) => `[a${i}]`).join('') + `amix=inputs=${SCENES.length}:normalize=0[voix]`;
   args.push('-filter_complex', `${pistes};${melange}`, '-map', '0:v', '-map', '[voix]',
     '-c:v', 'libx264', '-preset', 'slow', '-crf', '20', '-pix_fmt', 'yuv420p', '-r', '25',
-    '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', SORTIE);
+    '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart',
+    // L'enregistrement peut se prolonger sur un écran figé : on coupe juste
+    // après la dernière phrase.
+    '-t', fin.toFixed(2), provisoire);
   execFileSync(FFMPEG, args, { stdio: 'inherit' });
+  // Encodé à côté puis renommé : un lecteur qui tient l'ancienne vidéo
+  // ouverte ne fait pas échouer tout le tournage.
+  try {
+    fs.renameSync(provisoire, SORTIE);
+  } catch (e) {
+    throw new Error(`Impossible de remplacer ${SORTIE} (ouverte dans un lecteur ?). La nouvelle vidéo est ici : ${provisoire}`);
+  }
 }
 
 (async () => {

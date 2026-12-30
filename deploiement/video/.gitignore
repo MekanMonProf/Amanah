@@ -3,3 +3,5 @@ package-lock.json
 rush/
 voix/
 repliques.json
+echec-*.png
+*.en-cours.mp4

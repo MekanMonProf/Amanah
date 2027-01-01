@@ -1330,5 +1330,8 @@
     "La catégorie :categorie n'autorise pas la cession : le capital y est immobilisé, ni les parts ni le solde ne peuvent être donnés.": "The :categorie category does not allow transfers: its capital is locked, so neither shares nor balance can be given away.",
     "La catégorie :categorie n'autorise pas la radiation : le capital y est immobilisé, les parts ne se reprennent pas.": "The :categorie category does not allow redemption: its capital is locked, and shares once given are not taken back.",
     "Œuvre caritative associée": "Associated charitable endowment",
-    "العربية": "Arabic"
+    "العربية": "Arabic",
+    "Télécharger pour la regarder plus tard ou l'envoyer :": "Download it to watch later or to send:",
+    "version téléphone": "phone version",
+    "version ordinateur": "computer version"
 }

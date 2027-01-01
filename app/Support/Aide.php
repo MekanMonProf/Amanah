@@ -100,6 +100,56 @@ class Aide
         ],
     ];
 
+    /**
+     * Les tutoriels livrés avec l'application : sujet => nom des fichiers sous
+     * `public/videos/`, en deux formats — `{nom}-telephone.mp4` (vertical) et
+     * `{nom}-ordinateur.mp4` (paysage), chacun avec son image d'attente `.jpg`.
+     *
+     * Ils se fabriquent avec `deploiement/video/tourner.sh`, sur la démo. Ils
+     * ne sont commentés qu'en français : la page le dit aux autres langues.
+     *
+     * Une adresse posée dans le paramétrage pour le même sujet passe devant :
+     * qui a pris la peine de la renseigner veut la voir servie.
+     */
+    public const TUTORIELS = [
+        'portail' => 'espace-investisseur',
+    ];
+
+    /** La langue dans laquelle les tutoriels livrés sont commentés. */
+    public const LANGUE_DES_TUTORIELS = 'fr';
+
+    /**
+     * Le tutoriel livré pour ce sujet, s'il y en a un et que ses fichiers sont
+     * là : un lecteur vide vaut moins que pas de lecteur.
+     *
+     * @return array<string, array{video: string, affiche: string}>|null  format => adresses
+     */
+    public static function tutoriel(string $code): ?array
+    {
+        $nom = self::TUTORIELS[$code] ?? null;
+
+        if ($nom === null) {
+            return null;
+        }
+
+        $formats = [];
+
+        foreach (['telephone', 'ordinateur'] as $format) {
+            $fichier = "videos/{$nom}-{$format}";
+
+            if (! is_file(public_path("{$fichier}.mp4"))) {
+                return null;
+            }
+
+            $formats[$format] = [
+                'video' => asset("{$fichier}.mp4"),
+                'affiche' => asset("{$fichier}.jpg"),
+            ];
+        }
+
+        return $formats;
+    }
+
     /** Le sujet existe-t-il au catalogue ? */
     public static function existe(string $code): bool
     {

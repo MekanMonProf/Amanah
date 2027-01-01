@@ -29,7 +29,8 @@ const onglet = (page) => PC
 const IDENTIFIANT = 'fatou.ndiaye@example.sn';
 const MDP = process.env.MDP;           // mot de passe de démonstration
 const NOUVEAU = process.env.NOUVEAU;   // mot de passe choisi à la « première connexion »
-const SORTIE = process.env.SORTIE || path.join(ICI, '..', 'sortie', `amanah-espace-investisseur-${FORMAT}.mp4`);
+// Directement là où le mode d'emploi la sert (voir App\Support\Aide::TUTORIELS).
+const SORTIE = process.env.SORTIE || path.join(ICI, '..', '..', 'public', 'videos', `espace-investisseur-${FORMAT}.mp4`);
 
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -367,6 +368,9 @@ function monter(video) {
   } catch (e) {
     throw new Error(`Impossible de remplacer ${SORTIE} (ouverte dans un lecteur ?). La nouvelle vidéo est ici : ${provisoire}`);
   }
+  // L'image d'attente du lecteur : la carte de titre, trois secondes après le début.
+  execFileSync(FFMPEG, ['-y', '-loglevel', 'error', '-ss', '3', '-i', SORTIE,
+    '-frames:v', '1', '-q:v', '4', SORTIE.replace(/\.mp4$/, '.jpg')], { stdio: 'inherit' });
 }
 
 (async () => {

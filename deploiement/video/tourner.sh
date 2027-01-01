@@ -18,8 +18,10 @@
 #   MDP='mot de passe de la démo' bash deploiement/video/tourner.sh
 #   MDP='…' FORMATS=ordinateur bash deploiement/video/tourner.sh   (un seul format)
 #
-# Sorties : deploiement/sortie/amanah-espace-investisseur-telephone.mp4
-#           deploiement/sortie/amanah-espace-investisseur-ordinateur.mp4
+# Sorties, servies par le mode d'emploi (page « Mon espace investisseur ») :
+#   public/videos/espace-investisseur-telephone.mp4  (+ .jpg, image d'attente)
+#   public/videos/espace-investisseur-ordinateur.mp4 (+ .jpg)
+# À commiter : l'archive de déploiement part du dernier commit.
 # --------------------------------------------------------------------------
 set -euo pipefail
 

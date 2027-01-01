@@ -1330,5 +1330,8 @@
     "Éligible aux dividendes": "مستحق للأرباح",
     "La catégorie :categorie n'autorise pas la cession : le capital y est immobilisé, ni les parts ni le solde ne peuvent être donnés.": "لا تسمح فئة :categorie بالتنازل: رأس المال فيها محبوس، فلا يمكن التبرع بالأسهم ولا بالرصيد.",
     "La catégorie :categorie n'autorise pas la radiation : le capital y est immobilisé, les parts ne se reprennent pas.": "لا تسمح فئة :categorie بالاسترداد: رأس المال فيها محبوس، والأسهم الموهوبة لا تستردّ.",
-    "Œuvre caritative associée": "الوقف الخيري المرتبط"
+    "Œuvre caritative associée": "الوقف الخيري المرتبط",
+    "Télécharger pour la regarder plus tard ou l'envoyer :": "نزّله لمشاهدته لاحقًا أو إرساله:",
+    "version téléphone": "نسخة الهاتف",
+    "version ordinateur": "نسخة الحاسوب"
 }

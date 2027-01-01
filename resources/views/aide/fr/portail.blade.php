@@ -1,3 +1,11 @@
+<p class="note">
+    <strong>La vidéo en haut de cette page</strong> montre tout cela en trois
+    minutes : se connecter, lire son espace, ouvrir ses documents, demander de
+    l'aide. Sur un téléphone, c'est la version téléphone qui s'affiche ; sur un
+    ordinateur, la version ordinateur. Les deux se téléchargent, pour être
+    regardées plus tard ou envoyées, par WhatsApp par exemple.
+</p>
+
 <h2>Ce que vous voyez en arrivant</h2>
 
 <p>

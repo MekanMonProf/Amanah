@@ -74,6 +74,12 @@
 </p>
 
 <p>
+    The <strong>My investor space</strong> page already carries its own video,
+    shipped with the application, in a phone and a computer version. An address
+    set here for that page replaces it; clear it to get the shipped video back.
+</p>
+
+<p>
     An investor does not arrive here: their request goes to their own manager. They
     only fall back on platform support if their file has no manager assigned.
 </p>

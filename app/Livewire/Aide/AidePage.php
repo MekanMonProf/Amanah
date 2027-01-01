@@ -41,7 +41,9 @@ class AidePage extends Component
         return view('livewire.aide.aide-page', [
             'definition' => Aide::SUJETS[$this->sujet],
             'page' => $page,
-            'video' => ParametreSociete::actuel()->videoPour($this->sujet),
+            'video' => $video = ParametreSociete::actuel()->videoPour($this->sujet),
+            // Le tutoriel livré ne sert que faute d'adresse posée au paramétrage.
+            'tutoriel' => $video ? null : Aide::tutoriel($this->sujet),
             'voisins' => Aide::voisins($this->sujet, Auth::user()),
         ]);
     }

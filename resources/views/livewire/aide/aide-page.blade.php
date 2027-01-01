@@ -40,6 +40,38 @@
         </div>
     @endif
 
+    @if ($tutoriel)
+        {{-- Deux enregistrements, un par écran : le vertical sur un téléphone,
+             le paysage au-delà. Chacun montre les gestes de son écran (la barre
+             du bas, ou le menu de gauche). preload="none" : rien ne se
+             télécharge tant qu'on n'a pas appuyé sur lecture. --}}
+        <div class="mb-6 overflow-hidden rounded-carte border border-gray-200 bg-white">
+            <div class="bg-black sm:hidden">
+                <video controls playsinline preload="none" class="mx-auto block max-h-[80vh] w-auto"
+                       poster="{{ $tutoriel['telephone']['affiche'] }}" title="{{ __($definition['titre']) }}">
+                    <source src="{{ $tutoriel['telephone']['video'] }}" type="video/mp4">
+                </video>
+            </div>
+            <div class="hidden bg-black sm:block">
+                <video controls playsinline preload="none" class="block aspect-video w-full"
+                       poster="{{ $tutoriel['ordinateur']['affiche'] }}" title="{{ __($definition['titre']) }}">
+                    <source src="{{ $tutoriel['ordinateur']['video'] }}" type="video/mp4">
+                </video>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2 text-xs text-gray-500">
+                @if (app()->getLocale() !== \App\Support\Aide::LANGUE_DES_TUTORIELS)
+                    <span>{{ __("Cette vidéo est commentée en :langue.", [
+                        'langue' => __(\App\Support\Langue::DISPONIBLES[\App\Support\Aide::LANGUE_DES_TUTORIELS]['libelle']),
+                    ]) }}</span>
+                @endif
+                <span>{{ __("Télécharger pour la regarder plus tard ou l'envoyer :") }}</span>
+                <a href="{{ $tutoriel['telephone']['video'] }}" download class="text-primaire-700 hover:underline">{{ __("version téléphone") }}</a>
+                <a href="{{ $tutoriel['ordinateur']['video'] }}" download class="text-primaire-700 hover:underline">{{ __("version ordinateur") }}</a>
+            </div>
+        </div>
+    @endif
+
     {{-- Le corps de la page. Les styles de prose sont posés ici plutôt que dans
          chaque fichier d'aide : les pages ne portent que du texte et de la
          structure, pour rester relisibles par quelqu'un qui n'écrit pas de code. --}}

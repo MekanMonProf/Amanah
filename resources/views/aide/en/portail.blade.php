@@ -1,3 +1,11 @@
+<p class="note">
+    <strong>The video at the top of this page</strong> shows all of this in three
+    minutes: signing in, reading your space, opening your documents, asking for
+    help. On a phone you get the phone version; on a computer, the computer
+    version. Both can be downloaded, to watch later or to send, by WhatsApp for
+    example. They are narrated in French.
+</p>
+
 <h2>What you see on arriving</h2>
 
 <p>

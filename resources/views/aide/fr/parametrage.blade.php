@@ -75,6 +75,13 @@
 </p>
 
 <p>
+    La page <strong>Mon espace investisseur</strong> porte déjà sa vidéo, livrée
+    avec l'application, en version téléphone et en version ordinateur. Une adresse
+    posée ici pour cette page la remplace ; effacez-la pour retrouver la vidéo
+    livrée.
+</p>
+
+<p>
     Un investisseur, lui, n'arrive pas ici : sa demande part vers son propre
     gestionnaire. Il ne retombe sur le support de la plateforme que si son dossier
     n'a pas de gestionnaire assigné.

@@ -9,9 +9,10 @@
 <h2>Ce que vous voyez en arrivant</h2>
 
 <p>
-    <strong>Mon espace</strong> s'ouvre sur votre position : le nombre d'actions
-    commerciales que vous détenez, le nombre d'actions waqf, et le total de vos
-    soldes. C'est le résumé ; le détail vient dessous, compte par compte.
+    <strong>Mon espace</strong> s'ouvre sur votre position, une ligne par compte :
+    le nombre d'actions, leur <strong>valeur</strong> (ce nombre multiplié par le
+    prix d'une action de la catégorie) et le <strong>solde</strong> du compte.
+    C'est le résumé ; le détail de chaque compte vient dessous.
 </p>
 
 <h2>Vos comptes</h2>

@@ -10,36 +10,50 @@
         </h1>
         <p class="text-sm text-gray-500 mb-6 font-mono">{{ $investisseur->identifiant_externe }}</p>
 
-        @php($actionsCommerciales = $comptesEnrichis->firstWhere('compte.categorie', 'commercial')['nombre_actions'] ?? 0)
-        @php($actionsWaqf = $comptesEnrichis->firstWhere('compte.categorie', 'waqf')['nombre_actions'] ?? 0)
-        @php($soldeTotal = $comptesEnrichis->sum('solde'))
-
         {{--
-            Le même bandeau que sur la fiche, mais dit à la première personne :
-            celui qui ouvre cet écran vient pour savoir où il en est, et il
-            devait jusqu'ici le reconstituer compte par compte.
+            Le bandeau donne la position compte par compte : le nombre
+            d'actions, ce qu'elles valent au prix de la catégorie, et le solde.
+            Un total mêlerait des actions commerciales, qui appartiennent à
+            l'investisseur, et des actions waqf, qui ne lui confèrent aucun
+            droit patrimonial : chaque compte se lit donc pour lui-même.
+
+            La devise est dans l'étiquette, une fois par colonne : accolée à
+            chaque montant, elle le faisait passer à la ligne dès que la place
+            manquait.
         --}}
         <div class="mb-6 overflow-hidden rounded-carte bg-nuit-900 shadow-sm">
-            <div class="flex flex-col gap-6 p-6 lg:flex-row lg:items-center lg:gap-10">
-                <div class="lg:w-56 lg:shrink-0">
-                    <x-surtitre class="text-white/40">{{ __("Position") }}</x-surtitre>
-                    <p class="mt-1 text-lg font-bold text-white">{{ __("Ce que je détiens") }}</p>
-                    <p class="mt-1 text-sm text-white/60">
+            {{-- L'en-tête au-dessus, les comptes sur toute la largeur : côte à
+                 côte, trois montants par ligne se chevauchaient dès que l'écran
+                 n'était pas très large. --}}
+            <div class="flex flex-col gap-5 p-6">
+                <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                    <x-surtitre class="w-full text-white/40">{{ __("Position") }}</x-surtitre>
+                    <p class="text-lg font-bold text-white">{{ __("Ce que je détiens") }}</p>
+                    <p class="text-sm text-white/60">
                         {{ __(":nombre compte(s)", ['nombre' => $comptesEnrichis->count()]) }}
                     </p>
                 </div>
 
-                <div class="grid flex-1 grid-cols-1 gap-5 sm:grid-cols-3 lg:gap-6 lg:divide-x lg:divide-white/10 rtl:lg:divide-x-reverse">
-                    @foreach ([
-                        ['etiquette' => __("Actions commerciales"), 'valeur' => \App\Support\Montant::format($actionsCommerciales), 'accent' => false],
-                        ['etiquette' => __("Actions waqf"), 'valeur' => \App\Support\Montant::format($actionsWaqf), 'accent' => false],
-                        ['etiquette' => __("Solde total"), 'valeur' => \App\Support\Montant::format($soldeTotal), 'devise' => true, 'accent' => true],
-                    ] as $i => $chiffre)
-                        <div class="min-w-0 {{ $i > 0 ? 'lg:ps-6' : '' }}">
-                            <x-chiffre-bandeau :etiquette="$chiffre['etiquette']"
-                                               :valeur="$chiffre['valeur']"
-                                               :devise="$chiffre['devise'] ?? false"
-                                               :accent="$chiffre['accent']" />
+                <div class="divide-y divide-white/10 border-t border-white/10">
+                    @foreach ($comptesEnrichis as $item)
+                        <div class="grid grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)] gap-x-5 gap-y-3 py-4 last:pb-0 md:grid-cols-[9rem_minmax(0,0.6fr)_minmax(0,1fr)_minmax(0,1fr)] md:items-start md:gap-6">
+                            <div class="col-span-3 md:col-span-1">
+                                <p class="text-sm font-semibold text-white">{{ __(\App\Support\Libelles::categorie($item['compte']->categorie)) }}</p>
+                                <p class="font-mono text-xs text-white/50">{{ $item['compte']->numero_compte }}</p>
+                            </div>
+                            <div class="min-w-0">
+                                <x-chiffre-bandeau :etiquette="__('Actions')"
+                                                   :valeur="\App\Support\Montant::format($item['nombre_actions'])" />
+                            </div>
+                            <div class="min-w-0">
+                                <x-chiffre-bandeau :etiquette="__('Valeur') . ' (' . \App\Support\Montant::DEVISE . ')'"
+                                                   :valeur="\App\Support\Montant::format($item['valeur'])" />
+                            </div>
+                            <div class="min-w-0">
+                                <x-chiffre-bandeau :etiquette="__('Solde') . ' (' . \App\Support\Montant::DEVISE . ')'"
+                                                   :valeur="\App\Support\Montant::format($item['solde'])"
+                                                   :accent="true" />
+                            </div>
                         </div>
                     @endforeach
                 </div>

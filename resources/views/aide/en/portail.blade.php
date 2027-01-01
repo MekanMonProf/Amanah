@@ -9,9 +9,10 @@
 <h2>What you see on arriving</h2>
 
 <p>
-    <strong>My space</strong> opens on your holding: how many commercial shares you
-    hold, how many waqf shares, and the total of your balances. That is the summary;
-    the detail follows below, account by account.
+    <strong>My space</strong> opens on your holding, one line per account: the
+    number of shares, their <strong>value</strong> (that number multiplied by the
+    price of one share in the category) and the account <strong>balance</strong>.
+    That is the summary; the detail of each account follows below.
 </p>
 
 <h2>Your accounts</h2>

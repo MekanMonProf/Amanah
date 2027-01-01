@@ -77,3 +77,11 @@
     reinvestment: on, it buys back whole shares as soon as the balance allows, and
     keeps the remainder for the following month; off, it waits for a decision.
 </p>
+
+<p>
+    Reinvested shares are dated the <strong>last day of the month being
+    rewarded</strong>, not the day you run the distribution: those bought with the
+    September dividend carry 30 September. They therefore earn the October
+    dividend, even if September and October are distributed together in January.
+    Distributing several months late costs shareholders no month.
+</p>

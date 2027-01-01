@@ -65,8 +65,8 @@
 
 <p class="note">
     <strong>Un mois dont le dividende n'est pas arrêté manque au tableau.</strong> Les
-    actions issues d'un réinvestissement ne sont créées qu'au moment où le barème est
-    saisi, et elles portent la date de cette saisie, non celle du mois rémunéré.
+    actions issues d'un réinvestissement ne sont créées qu'au moment où le dividende
+    est distribué ; elles portent alors la date de la fin du mois rémunéré.
     L'attestation nomme donc les mois encore en attente. Elle reste exacte, mais un
     tirage ultérieur pourra montrer davantage — de même si un achat ancien est
     enregistré après coup.

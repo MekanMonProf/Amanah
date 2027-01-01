@@ -120,12 +120,12 @@ class AttestationController extends Controller
     /**
      * Les mois dont le dividende n'est pas encore arrêté, à la date attestée.
      *
-     * Un achat par réinvestissement est daté du jour où le barème est saisi, et
-     * non du mois qu'il rémunère — voir
-     * CompteInvestissement::acheterActionsAvecSoldeDisponible(). Tant qu'un
-     * mois n'est pas arrêté, les actions qui en sortiront n'existent pas : le
-     * récapitulatif est exact, mais il n'est pas complet, et il le restera
-     * puisque ces actions porteront la date de leur enregistrement.
+     * Un achat par réinvestissement n'existe qu'une fois le dividende distribué,
+     * et il porte alors la date de la fin du mois qu'il rémunère — voir
+     * DividendeCalcul::calculerEtDistribuer(). Tant qu'un mois n'est pas
+     * arrêté, les actions qui en sortiront n'existent pas encore : le
+     * récapitulatif est exact, mais il n'est pas complet, et un tirage fait
+     * après la distribution les montrera à leur date.
      *
      * Le dire évite au porteur de chercher un réinvestissement qui n'a pas
      * encore eu lieu. Au 31 octobre 2026, la base de répétition accusait deux

@@ -197,9 +197,16 @@ class CompteInvestissement extends Model
     /**
      * Logique commune : achète autant d'actions que le solde le permet, tant qu'il en couvre
      * au moins une. Utilisée par le réinvestissement automatique et le complément financier.
+     *
+     * @param  string|null  $dateAchat  la date portée par l'achat et son écriture ;
+     *                                  aujourd'hui quand elle n'est pas donnée. Le
+     *                                  réinvestissement d'un dividende la donne : la fin
+     *                                  du mois qu'il rémunère (voir DividendeCalcul).
      */
-    public function acheterActionsAvecSoldeDisponible(string $typeAchat, string $observationCle, ?int $userId = null, array $observationParametres = []): int
+    public function acheterActionsAvecSoldeDisponible(string $typeAchat, string $observationCle, ?int $userId = null, array $observationParametres = [], ?string $dateAchat = null): int
     {
+        $dateAchat ??= now()->toDateString();
+
         // Le compte d'un défunt n'acquiert plus d'actions. Le produit qui lui revient
         // — dividende du mois, ajustement rétroactif — reste porté au compte en
         // numéraire et sera versé au mandataire lors du règlement. Convertir cet
@@ -233,7 +240,7 @@ class CompteInvestissement extends Model
 
             $achat = $this->achats()->create([
                 'numero_achat' => $this->genererNumeroAchatUnique('AUTO'),
-                'date_achat' => now()->toDateString(),
+                'date_achat' => $dateAchat,
                 'type_achat' => $typeAchat,
                 'nombre_actions' => $nbActions,
                 'prix_unitaire' => $prixAction,
@@ -246,7 +253,7 @@ class CompteInvestissement extends Model
             $this->ajouterEcriture(
                 type: 'achat_action',
                 montant: -$montant,
-                dateEcriture: now()->toDateString(),
+                dateEcriture: $dateAchat,
                 referenceType: 'achats_actions',
                 referenceId: $achat->id,
                 observationCle: $observationCle,
@@ -260,12 +267,15 @@ class CompteInvestissement extends Model
         return $nbAchatsRealises;
     }
 
-    public function tenterReinvestissementAutomatique(?int $userId = null, ?string $observationCle = null, array $observationParametres = []): void
+    /**
+     * @param  string|null  $dateAchat  voir acheterActionsAvecSoldeDisponible()
+     */
+    public function tenterReinvestissementAutomatique(?int $userId = null, ?string $observationCle = null, array $observationParametres = [], ?string $dateAchat = null): void
     {
         if (! $this->reinvestissement_auto) {
             return;
         }
 
-        $this->acheterActionsAvecSoldeDisponible('benefice', $observationCle ?? \App\Support\Observation::REINVESTISSEMENT, $userId, $observationParametres);
+        $this->acheterActionsAvecSoldeDisponible('benefice', $observationCle ?? \App\Support\Observation::REINVESTISSEMENT, $userId, $observationParametres, $dateAchat);
     }
 }

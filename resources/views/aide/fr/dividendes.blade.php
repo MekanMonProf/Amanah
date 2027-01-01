@@ -80,3 +80,12 @@
     solde le permet, et garde le reste pour le mois suivant ; inactif, il attend
     qu'on en décide.
 </p>
+
+<p>
+    Les actions réinvesties sont datées du <strong>dernier jour du mois
+    rémunéré</strong>, et non du jour où vous lancez la distribution : celles du
+    dividende de septembre portent le 30 septembre. Elles touchent donc le
+    dividende d'octobre, même si septembre et octobre sont distribués ensemble en
+    janvier. Distribuer plusieurs mois en retard ne fait perdre aucun mois aux
+    actionnaires.
+</p>

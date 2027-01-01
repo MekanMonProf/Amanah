@@ -64,8 +64,8 @@
 
 <p class="note">
     <strong>A month whose dividend has not been set is missing from the table.</strong>
-    Shares from a reinvestment are only created when the rate is entered, and they
-    carry the date of that entry, not that of the month they reward. The certificate
+    Shares from a reinvestment are only created when the dividend is distributed;
+    they then carry the date of the end of the month they reward. The certificate
     therefore names the months still pending. It remains accurate, but a later
     printing may show more — likewise if an old purchase is recorded after the fact.
 </p>

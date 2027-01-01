@@ -200,7 +200,17 @@ class DividendeCalcul extends Component
                         userId: Auth::id(),
                     );
 
-                    $compte->tenterReinvestissementAutomatique(Auth::id());
+                    // Le réinvestissement est daté de la fin du mois rémunéré,
+                    // comme le faisait le classeur : les actions achetées avec
+                    // le dividende de septembre touchent celui d'octobre, même
+                    // si la distribution n'est lancée qu'en janvier. Datées du
+                    // jour de la saisie, elles perdaient chaque mois de retard.
+                    // Jamais dans le futur : un mois distribué avant sa fin
+                    // garde la date du jour.
+                    $finDuMois = $periodeBareme->copy()->endOfMonth()->startOfDay();
+                    $dateReinvestissement = $finDuMois->isFuture() ? now()->toDateString() : $finDuMois->toDateString();
+
+                    $compte->tenterReinvestissementAutomatique(Auth::id(), dateAchat: $dateReinvestissement);
                 });
 
                 $resultats[$categorie]['nb_comptes']++;

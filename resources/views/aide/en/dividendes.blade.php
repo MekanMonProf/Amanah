@@ -20,6 +20,13 @@
     <li>Click <strong>Calculate and distribute</strong>.</li>
 </ol>
 
+<p>
+    The <strong>dashboard</strong> shows the <strong>last month distributed</strong> and,
+    while closed months are still waiting for their dividend, a "month(s) of dividends
+    to distribute" line leading to this screen. A month is distributed once it is over:
+    on 1 January, December already counts among the pending months.
+</p>
+
 <p class="note">
     <strong>Every run replays the whole history</strong>, not only the chosen month.
     An account opened after the fact thus catches up on every month it missed, at the

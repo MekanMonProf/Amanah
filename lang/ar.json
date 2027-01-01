@@ -1333,5 +1333,21 @@
     "Œuvre caritative associée": "الوقف الخيري المرتبط",
     "Télécharger pour la regarder plus tard ou l'envoyer :": "نزّله لمشاهدته لاحقًا أو إرساله:",
     "version téléphone": "نسخة الهاتف",
-    "version ordinateur": "نسخة الحاسوب"
+    "version ordinateur": "نسخة الحاسوب",
+    "mois de dividendes à distribuer": "شهر/أشهر من الأرباح للتوزيع",
+    ":debut à :fin": "من :debut إلى :fin",
+    "Dernier mois distribué": "آخر شهر موزَّع",
+    ":nombre mois en attente": ":nombre شهر/أشهر في الانتظار",
+    "à jour": "محدَّث",
+    "À verser": "للدفع",
+    "Rien à verser": "لا شيء للدفع",
+    ":nombre radiation(s)": ":nombre شطب/عمليات شطب",
+    "et :nombre autre(s)": "و:nombre أخرى",
+    "Dont :montant prévus d'ici la fin du mois ou en retard": "منها :montant مستحقة قبل نهاية الشهر أو متأخرة",
+    "Versé en trop : :montant": "مدفوع بالزيادة: :montant",
+    "Sur 12 mois : :nombre radiation(s), :actions action(s), :montant": "خلال 12 شهراً: :nombre شطب، :actions سهم، :montant",
+    "Pièces manquantes": "الوثائق الناقصة",
+    ":nombre dossier(s)": ":nombre ملف/ملفات",
+    "Tous les dossiers actifs sont complets.": "جميع الملفات النشطة مكتملة.",
+    "Il manque…": "ينقص…"
 }

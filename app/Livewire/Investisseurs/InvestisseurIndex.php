@@ -20,7 +20,10 @@ class InvestisseurIndex extends Component
     public string $filtreStatut = '';
     public string $filtreAcces = '';
 
-    /** '' = tous, 'incomplets' = dossiers auxquels il manque une piece. */
+    /**
+     * '' = tous, 'incomplets' = dossiers auxquels il manque une piece,
+     * 'manque:<colonne>' = dossiers auxquels manque cette piece-la.
+     */
     public string $filtreCompletude = '';
     public bool $afficherFormulaire = false;
 
@@ -68,8 +71,16 @@ class InvestisseurIndex extends Component
 
         // Le tableau de bord renvoie ici avec ?completude=incomplets : le compteur
         // doit atterrir sur la liste deja filtree, sinon il ne fait rien faire.
-        if (request()->query('completude') === 'incomplets') {
-            $this->filtreCompletude = 'incomplets';
+        $completude = (string) request()->query('completude', '');
+
+        if ($completude === 'incomplets' || $this->estUnManqueConnu($completude)) {
+            $this->filtreCompletude = $completude;
+
+            // Le tableau de bord ne compte que les dossiers actifs : la liste
+            // doit montrer les mêmes, sinon les deux nombres divergent.
+            if (request()->query('statut') === 'actif') {
+                $this->filtreStatut = 'actif';
+            }
         }
 
         // Même chose pour les demandes d'accès : le compteur du tableau de bord
@@ -94,10 +105,18 @@ class InvestisseurIndex extends Component
     public function updatingFiltreGestionnaireId(): void { $this->resetPage(); }
     public function updatingFiltreStatut(): void { $this->resetPage(); }
     public function updatingFiltreAcces(): void { $this->resetPage(); }
+    public function updatingFiltreCompletude(): void { $this->resetPage(); }
+
+    /** « manque:<colonne> », pour une pièce effectivement réclamée. */
+    private function estUnManqueConnu(string $filtre): bool
+    {
+        return str_starts_with($filtre, 'manque:')
+            && array_key_exists(substr($filtre, strlen('manque:')), \App\Support\Completude::piecesReclamees());
+    }
 
     public function reinitialiserFiltres(): void
     {
-        $this->reset(['recherche', 'filtreStatut', 'filtreAcces']);
+        $this->reset(['recherche', 'filtreStatut', 'filtreAcces', 'filtreCompletude']);
         if (Auth::user()->role !== 'gestionnaire') {
             $this->reset('filtreGestionnaireId');
         }
@@ -204,6 +223,8 @@ class InvestisseurIndex extends Component
 
         if ($this->filtreCompletude === 'incomplets') {
             $query->incomplets();
+        } elseif ($this->estUnManqueConnu($this->filtreCompletude)) {
+            \App\Support\Completude::filtrerManquant($query, substr($this->filtreCompletude, strlen('manque:')));
         }
 
         // Mode de connexion : la plupart des investisseurs n'ont pas d'email (voir

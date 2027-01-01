@@ -6,6 +6,9 @@
     'devise' => false,
     'accent' => false,
     'suffixe' => null,
+    // Sous le chiffre plutôt qu'à sa suite : pour une précision de plusieurs
+    // mots, qui se casserait sinon mot à mot à côté d'un chiffre déjà large.
+    'suffixeDessous' => false,
 ])
 
 {{--
@@ -25,6 +28,6 @@
 <p class="mt-1 text-xl font-bold sm:text-2xl {{ $accent ? 'text-primaire-400' : 'text-white' }}">
     <bdi class="whitespace-nowrap">{{ $valeur }}</bdi>@if ($devise) <bdi class="whitespace-nowrap">{{ \App\Support\Montant::DEVISE }}</bdi>@endif
     @if ($suffixe)
-        <span class="text-sm font-normal text-white/50">{{ $suffixe }}</span>
+        <span class="{{ $suffixeDessous ? 'block' : '' }} text-sm font-normal text-white/50">{{ $suffixe }}</span>
     @endif
 </p>

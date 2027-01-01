@@ -19,9 +19,17 @@
 
 <p class="note">
     <strong>Radier n'est pas payer.</strong> La radiation met l'argent sur le solde ;
-    il y reste jusqu'à ce qu'un <strong>Paiement</strong> le sorte. Un compte radié
-    dont le solde n'est pas versé reste visible dans « Radiations en attente », sur
-    le tableau de bord.
+    il y reste jusqu'à ce qu'un <strong>Paiement</strong> le sorte.
+</p>
+
+<p>
+    La carte <strong>Radiations</strong> du tableau de bord compare chaque radiation
+    à ses propres versements. Elle nomme les comptes qui attendent leur argent, avec
+    le reste à verser, et signale à part ce qui a été <strong>versé en trop</strong> :
+    un trop-versé sur un compte ne peut plus masquer un dû sur un autre. Elle dit
+    aussi ce qui est prévu d'ici la fin du mois (selon le mois prévisionnel de
+    paiement), retards compris, et résume les radiations des douze derniers mois.
+    Les radiations annulées n'y comptent pas.
 </p>
 
 <h2>Le rachat par le Waqf</h2>

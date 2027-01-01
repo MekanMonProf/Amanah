@@ -312,6 +312,49 @@ class Completude
         });
     }
 
+    /**
+     * Les pièces réclamées à un dossier vivant, personnes physiques et morales
+     * confondues, dans l'ordre du formulaire. C'est la liste qu'on détaille
+     * quand on veut savoir ce qui manque, et non seulement combien de dossiers.
+     *
+     * @return array<string, string> colonne => libellé
+     */
+    public static function piecesReclamees(): array
+    {
+        return self::reclamees('physique') + self::reclamees('morale');
+    }
+
+    /**
+     * Restreint une requête aux dossiers auxquels manque cette pièce-là.
+     *
+     * Une colonne n'est comptée que pour le type qui la réclame : une société
+     * n'est pas « sans date de naissance », elle n'en a pas.
+     */
+    public static function filtrerManquant(Builder $requete, string $colonne): Builder
+    {
+        $physique = array_key_exists($colonne, self::reclamees('physique'));
+        $morale = array_key_exists($colonne, self::reclamees('morale'));
+
+        return $requete->where(function (Builder $q) use ($colonne, $physique, $morale) {
+            // Aucune ligne si la pièce n'est réclamée à personne.
+            $q->whereRaw('1 = 0');
+
+            if ($physique) {
+                $q->orWhere(function (Builder $p) use ($colonne) {
+                    $p->where(fn (Builder $t) => $t->where('type_personne', '!=', 'morale')->orWhereNull('type_personne'))
+                        ->where(fn (Builder $v) => $v->whereNull($colonne)->orWhere($colonne, ''));
+                });
+            }
+
+            if ($morale) {
+                $q->orWhere(function (Builder $m) use ($colonne) {
+                    $m->where('type_personne', 'morale')
+                        ->where(fn (Builder $v) => $v->whereNull($colonne)->orWhere($colonne, ''));
+                });
+            }
+        });
+    }
+
     /** Au moins une des colonnes est nulle ou vide. */
     private static function auMoinsUnVide(Builder $requete, array $colonnes): void
     {

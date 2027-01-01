@@ -121,6 +121,11 @@
         <select wire:model.live="filtreCompletude" class="border-gray-300 rounded-champ text-sm w-full sm:w-auto">
             <option value="">{{ __("Tous les dossiers") }}</option>
             <option value="incomplets">{{ __("Dossiers incomplets") }}</option>
+            <optgroup label="{{ __("Il manque…") }}">
+                @foreach (\App\Support\Completude::piecesReclamees() as $colonne => $libelle)
+                    <option value="manque:{{ $colonne }}">{{ __($libelle) }}</option>
+                @endforeach
+            </optgroup>
         </select>
 
         @if ($gestionnaires->isNotEmpty())
@@ -132,7 +137,7 @@
             </select>
         @endif
 
-        @if ($recherche || $filtreStatut || $filtreGestionnaireId || $filtreAcces)
+        @if ($recherche || $filtreStatut || $filtreGestionnaireId || $filtreAcces || $filtreCompletude)
             <button wire:click="reinitialiserFiltres" class="text-xs text-gray-500 hover:underline">
                 {{ __("Réinitialiser") }}
             </button>

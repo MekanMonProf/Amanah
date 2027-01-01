@@ -19,9 +19,17 @@
 
 <p class="note">
     <strong>Redeeming is not paying.</strong> The redemption puts the money on the
-    balance; it stays there until a <strong>Payout</strong> takes it out. A redeemed
-    account whose balance has not been paid stays visible under "Redemptions
-    pending", on the dashboard.
+    balance; it stays there until a <strong>Payout</strong> takes it out.
+</p>
+
+<p>
+    The <strong>Redemptions</strong> card on the dashboard compares each redemption
+    with its own payouts. It names the accounts still waiting for their money, with
+    the amount left to pay, and shows separately what was <strong>overpaid</strong>:
+    an overpayment on one account can no longer hide a debt on another. It also shows
+    what is due by the end of the month (from the planned payment month), overdue
+    items included, and sums up the redemptions of the last twelve months.
+    Cancelled redemptions are not counted.
 </p>
 
 <h2>Buyback by the Waqf</h2>

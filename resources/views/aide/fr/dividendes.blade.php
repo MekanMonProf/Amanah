@@ -22,6 +22,13 @@
     <li>Cliquez sur <strong>Calculer et distribuer</strong>.</li>
 </ol>
 
+<p>
+    Le <strong>tableau de bord</strong> indique le <strong>dernier mois distribué</strong>
+    et, tant que des mois clos attendent leur dividende, une ligne « mois de dividendes
+    à distribuer » qui mène à cet écran. Un mois se distribue une fois terminé :
+    le 1<sup>er</sup> janvier, décembre compte déjà parmi les mois en attente.
+</p>
+
 <p class="note">
     <strong>Chaque lancement rejoue tout l'historique</strong>, pas seulement le mois
     choisi. Un compte ouvert après coup rattrape ainsi tous les mois qu'il a manqués,

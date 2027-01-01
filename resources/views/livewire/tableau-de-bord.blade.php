@@ -5,11 +5,34 @@
 
     if ($vue !== 'gestionnaire') {
         if (($nbDossiersIncomplets ?? 0) > 0) {
+            // Les trois pièces qui manquent le plus, avec leur nombre : le détail
+            // complet est dans la carte « Pièces manquantes » plus bas.
+            $plusFrequentes = collect($piecesManquantes ?? [])->take(3)
+                ->map(fn ($p) => __($p['libelle']) . ' : ' . \App\Support\Montant::format($p['nombre']))
+                ->implode(' · ');
+
             $aTraiter[] = [
                 'nombre' => $nbDossiersIncomplets,
                 'libelle' => __("dossier(s) incomplet(s)"),
-                'detail' => __("pièce d'identité, convention ou coordonnées manquantes"),
-                'lien' => route('investisseurs.index', ['completude' => 'incomplets']),
+                'detail' => $plusFrequentes ?: __("pièce d'identité, convention ou coordonnées manquantes"),
+                'lien' => route('investisseurs.index', ['completude' => 'incomplets', 'statut' => 'actif']),
+                'ton' => 'or',
+            ];
+        }
+
+        // Des mois clos sans dividende : seule la direction et l'administration
+        // distribuent, c'est donc à elles seules que la ligne s'adresse.
+        if (($distribution['enAttente'] ?? 0) > 0 && in_array(auth()->user()->role, ['direction', 'administrateur'], true)) {
+            $aTraiter[] = [
+                'nombre' => $distribution['enAttente'],
+                'libelle' => __("mois de dividendes à distribuer"),
+                'detail' => $distribution['enAttente'] === 1
+                    ? $distribution['premier']->translatedFormat('F Y')
+                    : __(":debut à :fin", [
+                        'debut' => $distribution['premier']->translatedFormat('F Y'),
+                        'fin' => $distribution['jusquA']->translatedFormat('F Y'),
+                    ]),
+                'lien' => route('dividendes.calculer'),
                 'ton' => 'or',
             ];
         }
@@ -79,8 +102,10 @@
             juste en dessous, dans la même carte — on ne les sépare pas.
         --}}
         <div class="mb-6 overflow-hidden rounded-carte bg-nuit-900">
-            <div class="flex flex-col gap-6 p-6 lg:flex-row lg:items-center lg:gap-10">
-                <div class="lg:w-64 lg:shrink-0">
+            {{-- Sur une ligne seulement à partir d'un grand écran : en dessous,
+                 quatre chiffres à côté de l'en-tête se marchaient dessus. --}}
+            <div class="flex flex-col gap-6 p-6 xl:flex-row xl:items-center xl:gap-10">
+                <div class="xl:w-52 xl:shrink-0">
                     <p class="text-xs font-semibold uppercase tracking-wider text-white/40">{{ __("Aujourd'hui") }}</p>
                     <p class="mt-1 text-lg font-bold text-white">
                         {{ $vue === 'gestionnaire' ? __("Mon portefeuille") : __("Le fonds en un coup d'œil") }}
@@ -90,32 +115,41 @@
                     @endif
                 </div>
 
-                <div class="grid flex-1 grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6 lg:divide-x lg:divide-white/10 rtl:lg:divide-x-reverse">
+                <div class="grid flex-1 grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6 xl:divide-x xl:divide-white/10 rtl:xl:divide-x-reverse">
                     @if ($vue === 'gestionnaire')
                         @php($chiffres = [
                             ['etiquette' => __("Mes investisseurs"), 'valeur' => $nbInvestisseurs, 'accent' => false],
                             ['etiquette' => __("Comptes actifs"), 'valeur' => $nbComptes, 'accent' => false],
                             ['etiquette' => __("Actions détenues"), 'valeur' => \App\Support\Montant::format($totalActions), 'accent' => false],
-                            ['etiquette' => __("Solde cumulé"), 'valeur' => \App\Support\Montant::format($totalSolde), 'devise' => true, 'accent' => true],
+                            ['etiquette' => __("Solde cumulé") . ' (' . \App\Support\Montant::DEVISE . ')', 'valeur' => \App\Support\Montant::format($totalSolde), 'accent' => true],
                         ])
                     @else
                         @php($chiffres = [
                             ['etiquette' => __("Investisseurs actifs"), 'valeur' => $nbInvestisseursActifs, 'suffixe' => $nbInvestisseurs > $nbInvestisseursActifs ? __("sur :total", ['total' => $nbInvestisseurs]) : null, 'accent' => false],
                             ['etiquette' => __("Gestionnaires actifs"), 'valeur' => $nbGestionnairesActifs, 'accent' => false],
-                            ['etiquette' => __("Dividendes distribués"), 'valeur' => \App\Support\Montant::format($totalDividendesDistribues), 'devise' => true, 'accent' => true],
-                            ['etiquette' => __("Dividendes ce mois-ci"), 'valeur' => \App\Support\Montant::format($dividendesCeMois), 'devise' => true, 'accent' => false],
+                            ['etiquette' => __("Dividendes distribués") . ' (' . \App\Support\Montant::DEVISE . ')', 'valeur' => \App\Support\Montant::format($totalDividendesDistribues), 'accent' => true],
+                            ['etiquette' => __("Dernier mois distribué"),
+                             'valeur' => $distribution['dernier'] ? $distribution['dernier']->isoFormat('MMM YYYY') : '—',
+                             'suffixe' => $distribution['dernier'] === null ? null : ($distribution['enAttente'] > 0
+                                 ? __(":nombre mois en attente", ['nombre' => $distribution['enAttente']])
+                                 : __("à jour")),
+                             'suffixeDessous' => true,
+                             'accent' => false],
                         ])
                     @endif
 
                     {{-- min-w-0 : sans lui, une cellule de grille refuse de passer
-                         sous la largeur de son contenu et pousse ses voisines. --}}
+                         sous la largeur de son contenu et pousse ses voisines.
+                         La devise est dans l'étiquette, comme sur l'espace
+                         investisseur : accolée au montant, elle débordait. --}}
                     @foreach ($chiffres as $i => $chiffre)
-                        <div class="min-w-0 {{ $i > 0 ? 'lg:ps-6' : '' }}">
+                        <div class="min-w-0 {{ $i > 0 ? 'xl:ps-6' : '' }}">
                             <x-chiffre-bandeau :etiquette="$chiffre['etiquette']"
                                                :valeur="$chiffre['valeur']"
                                                :devise="$chiffre['devise'] ?? false"
                                                :accent="$chiffre['accent']"
-                                               :suffixe="$chiffre['suffixe'] ?? null" />
+                                               :suffixe="$chiffre['suffixe'] ?? null"
+                                               :suffixe-dessous="$chiffre['suffixeDessous'] ?? false" />
                         </div>
                     @endforeach
                 </div>
@@ -193,34 +227,102 @@
                     </div>
                 </div>
 
-                {{-- Le capital radié non versé est de l'argent qui attend : il porte l'or. --}}
-                <div class="rounded-carte border {{ $radiationsEnAttente > 0 ? 'border-or-300 bg-or-50' : 'border-gray-200 bg-white' }} p-6">
+                {{--
+                    Chaque radiation est comparée à ses propres versements : un
+                    trop-versé ici ne peut plus masquer un dû là. Ce qui attend
+                    de l'argent porte l'or.
+                --}}
+                @php($r = $radiations)
+                <div class="rounded-carte border {{ $r['aVerser']->isNotEmpty() ? 'border-or-300 bg-or-50' : 'border-gray-200 bg-white' }} p-6">
                     <h2 class="text-base font-bold text-gray-900">{{ __("Radiations") }}</h2>
-                    <p class="mt-4 text-xs font-medium uppercase tracking-wide text-gray-500">{{ __("Capital en attente de versement") }}</p>
-                    <p class="mt-1 text-2xl font-bold {{ $radiationsEnAttente > 0 ? 'text-or-700' : 'text-gray-900' }}">
-                        {{ \App\Support\Montant::avecDevise($radiationsEnAttente) }}
-                    </p>
-                    @if ($radiationsEnAttente > 0)
-                        <p class="mt-2 text-xs text-or-700/80">{{ __("Consultez les fiches investisseurs concernées pour verser.") }}</p>
+
+                    <p class="mt-4 text-xs font-medium uppercase tracking-wide text-gray-500">{{ __("À verser") }}</p>
+                    @if ($r['aVerser']->isEmpty())
+                        <p class="mt-1 text-2xl font-bold text-gray-900">{{ __("Rien à verser") }}</p>
+                    @else
+                        <p class="mt-1 text-2xl font-bold text-or-700">{{ \App\Support\Montant::avecDevise($r['montantAVerser']) }}</p>
+                        <p class="text-xs text-or-700/80">{{ __(":nombre radiation(s)", ['nombre' => $r['aVerser']->count()]) }}</p>
+
+                        <ul class="mt-2 divide-y divide-or-200/60">
+                            @foreach ($r['aVerser']->take(5) as $ligne)
+                                <li>
+                                    <a href="{{ route('investisseurs.show', $ligne['radiation']->compte->investisseur) }}" wire:navigate
+                                       class="flex items-center justify-between gap-3 py-1.5 text-sm hover:underline">
+                                        <span class="font-mono text-xs text-gray-600">{{ $ligne['radiation']->compte->numero_compte }}</span>
+                                        <span class="font-semibold text-gray-900">{{ \App\Support\Montant::avecDevise($ligne['reste']) }}</span>
+                                    </a>
+                                </li>
+                            @endforeach
+                        </ul>
+                        @if ($r['aVerser']->count() > 5)
+                            <p class="mt-1 text-xs text-gray-500">{{ __("et :nombre autre(s)", ['nombre' => $r['aVerser']->count() - 5]) }}</p>
+                        @endif
+
+                        @if ($r['nbEchues'] > 0)
+                            <p class="mt-3 text-xs text-or-700">
+                                {{ __("Dont :montant prévus d'ici la fin du mois ou en retard", ['montant' => \App\Support\Montant::avecDevise($r['montantEchu'])]) }}
+                            </p>
+                        @endif
                     @endif
+
+                    @if ($r['tropVerse']->isNotEmpty())
+                        <div class="mt-4 rounded-champ border border-red-200 bg-red-50 px-3 py-2">
+                            <p class="text-xs font-semibold text-red-700">
+                                {{ __("Versé en trop : :montant", ['montant' => \App\Support\Montant::avecDevise($r['montantTropVerse'])]) }}
+                            </p>
+                            @foreach ($r['tropVerse']->take(3) as $ligne)
+                                <a href="{{ route('investisseurs.show', $ligne['radiation']->compte->investisseur) }}" wire:navigate
+                                   class="mt-0.5 flex justify-between gap-3 text-xs text-red-700 hover:underline">
+                                    <span class="font-mono">{{ $ligne['radiation']->compte->numero_compte }}</span>
+                                    <span>{{ \App\Support\Montant::avecDevise($ligne['reste']) }}</span>
+                                </a>
+                            @endforeach
+                        </div>
+                    @endif
+
+                    <p class="mt-4 border-t border-gray-200/70 pt-3 text-xs text-gray-500">
+                        {{ __("Sur 12 mois : :nombre radiation(s), :actions action(s), :montant", [
+                            'nombre' => $r['nbSurUnAn'],
+                            'actions' => \App\Support\Montant::format($r['actionsSurUnAn']),
+                            'montant' => \App\Support\Montant::avecDevise($r['montantSurUnAn']),
+                        ]) }}
+                    </p>
                 </div>
             </div>
 
-            <x-carte-liste :titre="__('Derniers investisseurs créés')" :lien="route('investisseurs.index')">
-                @forelse ($derniersInvestisseurs as $inv)
-                    <a href="{{ route('investisseurs.show', $inv) }}" wire:navigate
-                       class="-mx-2 flex items-center gap-3 rounded-champ px-2 py-2.5 transition hover:bg-gray-50">
-                        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primaire-50 text-xs font-semibold uppercase text-primaire-800">
-                            {{ \Illuminate\Support\Str::substr($inv->prenom ?: $inv->nom, 0, 1) }}{{ \Illuminate\Support\Str::substr($inv->nom, 0, 1) }}
-                        </span>
-                        <span class="min-w-0 flex-1 truncate text-sm text-gray-800">{{ $inv->nom_affiche }}</span>
-                        <span class="shrink-0 font-mono text-xs text-gray-400">{{ $inv->identifiant_externe }}</span>
-                        <span class="hidden shrink-0 text-xs text-gray-400 sm:block">{{ $inv->created_at->diffForHumans() }}</span>
-                    </a>
-                @empty
-                    <p class="py-2 text-sm text-gray-400">{{ __("Aucun investisseur pour l'instant.") }}</p>
-                @endforelse
-            </x-carte-liste>
+            <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+                <x-carte-liste :titre="__('Derniers investisseurs créés')" :lien="route('investisseurs.index')">
+                    @forelse ($derniersInvestisseurs as $inv)
+                        <a href="{{ route('investisseurs.show', $inv) }}" wire:navigate
+                           class="-mx-2 flex items-center gap-3 rounded-champ px-2 py-2.5 transition hover:bg-gray-50">
+                            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primaire-50 text-xs font-semibold uppercase text-primaire-800">
+                                {{ \Illuminate\Support\Str::substr($inv->prenom ?: $inv->nom, 0, 1) }}{{ \Illuminate\Support\Str::substr($inv->nom, 0, 1) }}
+                            </span>
+                            <span class="min-w-0 flex-1 truncate text-sm text-gray-800">{{ $inv->nom_affiche }}</span>
+                            <span class="shrink-0 font-mono text-xs text-gray-400">{{ $inv->identifiant_externe }}</span>
+                            <span class="hidden shrink-0 text-xs text-gray-400 sm:block">{{ $inv->created_at->diffForHumans() }}</span>
+                        </a>
+                    @empty
+                        <p class="py-2 text-sm text-gray-400">{{ __("Aucun investisseur pour l'instant.") }}</p>
+                    @endforelse
+                </x-carte-liste>
+
+                {{-- Ce qui manque, pièce par pièce : chaque ligne ouvre la liste des
+                     dossiers actifs auxquels il manque cette pièce-là. --}}
+                <x-carte-liste :titre="__('Pièces manquantes')" :lien="route('investisseurs.index', ['completude' => 'incomplets', 'statut' => 'actif'])">
+                    @forelse ($piecesManquantes as $piece)
+                        <a href="{{ route('investisseurs.index', ['completude' => 'manque:' . $piece['colonne'], 'statut' => 'actif']) }}" wire:navigate
+                           class="-mx-2 flex items-center gap-3 rounded-champ px-2 py-2.5 transition hover:bg-gray-50">
+                            <span class="min-w-0 flex-1 truncate text-sm text-gray-800">{{ __($piece['libelle']) }}</span>
+                            <span class="shrink-0 text-xs text-gray-400">
+                                {{ __(":nombre dossier(s)", ['nombre' => \App\Support\Montant::format($piece['nombre'])]) }}
+                            </span>
+                        </a>
+                    @empty
+                        <p class="py-2 text-sm text-gray-400">{{ __("Tous les dossiers actifs sont complets.") }}</p>
+                    @endforelse
+                </x-carte-liste>
+            </div>
         @endif
     @endif
 </div>

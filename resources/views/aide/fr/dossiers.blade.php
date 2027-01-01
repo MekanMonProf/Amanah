@@ -39,7 +39,14 @@
 <p>
     Un dossier auquel il manque une pièce réclamée est signalé : en haut de sa fiche,
     une ligne annonce ce qui manque et mène directement au formulaire. La liste
-    <strong>Investisseurs</strong> a un filtre pour les retrouver tous.
+    <strong>Investisseurs</strong> a un filtre pour les retrouver tous, ou seulement
+    ceux auxquels manque une pièce précise (« Il manque… »).
+</p>
+
+<p>
+    Sur le <strong>tableau de bord</strong>, la carte <strong>Pièces manquantes</strong>
+    compte les dossiers actifs pièce par pièce, de la plus fréquente à la plus rare.
+    Chaque ligne ouvre la liste des dossiers concernés : on sait par où commencer.
 </p>
 
 <p>

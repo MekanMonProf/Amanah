@@ -38,7 +38,14 @@
 <p>
     A file missing a required document is flagged: at the top of its page, a line
     states what is missing and leads straight to the form. The
-    <strong>Investors</strong> list has a filter to find them all.
+    <strong>Investors</strong> list has a filter to find them all, or only those
+    missing one particular document ("Missing…").
+</p>
+
+<p>
+    On the <strong>dashboard</strong>, the <strong>Missing documents</strong> card counts
+    the active files document by document, from the most frequent to the rarest.
+    Each line opens the list of the files concerned: you know where to start.
 </p>
 
 <p>

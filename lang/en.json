@@ -1333,5 +1333,21 @@
     "العربية": "Arabic",
     "Télécharger pour la regarder plus tard ou l'envoyer :": "Download it to watch later or to send:",
     "version téléphone": "phone version",
-    "version ordinateur": "computer version"
+    "version ordinateur": "computer version",
+    "mois de dividendes à distribuer": "month(s) of dividends to distribute",
+    ":debut à :fin": ":debut to :fin",
+    "Dernier mois distribué": "Last month distributed",
+    ":nombre mois en attente": ":nombre month(s) pending",
+    "à jour": "up to date",
+    "À verser": "To be paid",
+    "Rien à verser": "Nothing to pay",
+    ":nombre radiation(s)": ":nombre redemption(s)",
+    "et :nombre autre(s)": "and :nombre more",
+    "Dont :montant prévus d'ici la fin du mois ou en retard": "Of which :montant due by the end of the month or overdue",
+    "Versé en trop : :montant": "Overpaid: :montant",
+    "Sur 12 mois : :nombre radiation(s), :actions action(s), :montant": "Over 12 months: :nombre redemption(s), :actions share(s), :montant",
+    "Pièces manquantes": "Missing documents",
+    ":nombre dossier(s)": ":nombre file(s)",
+    "Tous les dossiers actifs sont complets.": "All active files are complete.",
+    "Il manque…": "Missing…"
 }

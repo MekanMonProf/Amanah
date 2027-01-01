@@ -90,7 +90,10 @@ class ReleveController extends Controller
     {
         $comptes = $investisseur->comptes()->get()->map(function ($compte) use ($dateDebut, $dateFin) {
             $achats = $compte->achats()->orderBy('date_achat');
-            $dividendes = $compte->dividendes()->orderBy('periode');
+            // Un dividende annulé n'a rien versé : il n'a pas sa place au relevé.
+            // C'est ainsi qu'on bloque un mois que la distribution paierait à tort
+            // (voir deploiement/bloquer-dividendes-anciens.sql).
+            $dividendes = $compte->dividendes()->where('statut', '<>', 'annule')->orderBy('periode');
             $ecritures = $compte->ecritures()->reorder('id', 'asc');
 
             if ($dateDebut) {

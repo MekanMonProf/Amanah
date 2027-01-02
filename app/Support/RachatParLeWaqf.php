@@ -26,12 +26,13 @@ use Illuminate\Validation\ValidationException;
  * Le moment du rachat se choisit radiation par radiation (demande du
  * 19/12/2026) — voir MODES :
  *
- *   Après le délai : la radiation + le délai de radiation. C'est le choix par
- *   défaut, et le seul qui ne paie aucun mois deux fois. Une action radiée le
- *   jour D compte encore pour l'investisseur tant que la fin du mois tombe
- *   avant D + délai (voir CompteInvestissement::actionsRetenuesPourDividende) ;
- *   le Waqf la détient à la fin d'un mois dès que ce mois finit à D + délai ou
- *   après. Les deux périodes se touchent sans se recouvrir.
+ *   Après le délai : la radiation + le délai de radiation, sans dépasser le
+ *   premier jour du mois suivant (voir finDuDelai). C'est le choix par défaut,
+ *   et le seul qui ne paie aucun mois deux fois. Une action radiée dans la
+ *   fenêtre de sortie compte pour l'investisseur le mois de sa radiation, et ce
+ *   mois seulement (voir CompteInvestissement::actionsRetenuesPourDividende) ;
+ *   le Waqf la détient dès la fin du mois suivant. Les deux périodes se
+ *   touchent sans se recouvrir.
  *
  *   Le jour de la radiation : le Waqf compte les actions tout de suite ;
  *   pendant le délai, l'investisseur sortant les compte aussi.
@@ -68,8 +69,27 @@ class RachatParLeWaqf
         return match ($mode) {
             self::JOUR_RADIATION => $date,
             self::JOUR_VERSEMENT => null,
-            default => $date->addDays(self::delai()),
+            default => self::finDuDelai($date),
         };
+    }
+
+    /**
+     * Le jour où l'investisseur sortant cesse de compter, et où le Waqf prend le
+     * relais : la radiation plus le délai, mais jamais au-delà du premier jour du
+     * mois suivant.
+     *
+     * Une radiation qui tombe dans la fenêtre de sortie touche le dividende de
+     * son mois, et de lui seul (voir CompteInvestissement::actionsRetenuesPourDividende).
+     * Le Waqf doit donc détenir les actions à la fin du mois suivant. Radiée le
+     * 31 mars, D + 31 jours donnerait le 1er mai : avril ne serait payé à personne.
+     * Le 1er avril ne laisse aucun trou.
+     */
+    public static function finDuDelai(Carbon|string $dateRadiation): Carbon
+    {
+        $date = Carbon::parse($dateRadiation)->startOfDay();
+
+        return $date->copy()->addDays(self::delai())
+            ->min($date->copy()->startOfMonth()->addMonthNoOverflow());
     }
 
     /**

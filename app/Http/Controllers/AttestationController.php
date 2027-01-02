@@ -190,6 +190,7 @@ class AttestationController extends Controller
             // Ce qui reste après cette sortie : la question que pose quiconque
             // ne radie qu'une partie de ses actions.
             'actionsRestantes' => $radiation->compte->nombreActionsAu($radiation->date_radiation->toDateString()),
+            'dernierDividende' => $this->dernierDividende($radiation),
             'dateGeneration' => now(),
         ])->setPaper('a4', 'portrait');
 
@@ -198,6 +199,42 @@ class AttestationController extends Controller
             : 'Attestation_Radiation_';
 
         return $this->rendrePdf($pdf, $prefixe . $radiation->numero_radiation . '.pdf');
+    }
+
+    /**
+     * Le dividende que les actions radiées touchent encore : celui du mois de la
+     * radiation, quand elle tombe dans la fenêtre de sortie.
+     *
+     * Il n'est connu qu'une fois le mois distribué, donc après le départ. Sans
+     * l'annoncer, l'investisseur croyait son compte soldé et recevait ensuite un
+     * appel pour un dividende dont personne ne lui avait parlé. L'attestation le
+     * dit d'avance, ou, si le mois est déjà distribué, dit ce qu'il a rapporté.
+     *
+     * @return array{mois: \Illuminate\Support\Carbon, montant: ?float}|null
+     */
+    protected function dernierDividende(Radiation $radiation): ?array
+    {
+        $delai = (int) \App\Models\ParametreDividende::actuel()->delai_radiation_jours;
+
+        if ($delai <= 0 || $radiation->estAnnulee()) {
+            return null;
+        }
+
+        $date = $radiation->date_radiation->copy()->startOfDay();
+        $finDeMois = $date->copy()->endOfMonth()->startOfDay();
+        $debutDeFenetre = $finDeMois->copy()->subDays($delai - 1)->max($date->copy()->startOfMonth());
+
+        if ($date->lt($debutDeFenetre)) {
+            return null;
+        }
+
+        $mois = $date->copy()->startOfMonth();
+        $dividende = $radiation->compte->dividendes()
+            ->whereDate('periode', $mois->toDateString())
+            ->where('statut', '<>', 'annule')
+            ->first();
+
+        return ['mois' => $mois, 'montant' => $dividende ? (float) $dividende->montant_calcule : null];
     }
 
     /**

@@ -60,6 +60,12 @@
 </p>
 
 <p>
+    Ce dividende est celui <strong>du mois de la radiation, et de lui seul</strong>.
+    Radié le 31 mars, un investisseur touche mars, pas avril : la fenêtre de sortie
+    ne déborde jamais sur le mois suivant, même quand celui-ci a moins de 31 jours.
+</p>
+
+<p>
     Ces deux règles sont lues à l'identique par le calcul des dividendes et par la
     commande de contrôle de cohérence : elles ne peuvent pas diverger.
 </p>

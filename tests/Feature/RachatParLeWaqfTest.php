@@ -65,7 +65,7 @@ class RachatParLeWaqfTest extends TestCase
         $this->assertSame(8, (int) $rachat->nombre_actions);
         $this->assertSame((float) $radiation->montant_total, (float) $rachat->montant);
         $this->assertSame('RACH-' . $radiation->numero_radiation, $rachat->numero_achat);
-        $this->assertSame('2027-04-10', $rachat->date_achat->toDateString(), 'Le rachat doit tomber 31 jours après la radiation.');
+        $this->assertSame('2027-04-01', $rachat->date_achat->toDateString(), 'Le rachat doit tomber le 1er du mois suivant la radiation.');
         $this->assertSame($avant + 8, $waqf->fresh()->nombreActions());
         $this->assertSame($rachat->id, $radiation->fresh()->rachat->id);
     }
@@ -91,29 +91,41 @@ class RachatParLeWaqfTest extends TestCase
 
     /**
      * Le cœur de la règle de date : l'investisseur sortant et le Waqf se
-     * relaient sans se recouvrir. Une radiation du 31 janvier compte encore
-     * pour l'investisseur en janvier et en février (délai de 31 jours) ; le
-     * Waqf prend la suite en mars.
+     * relaient sans se recouvrir. Radié en cours de mois, l'investisseur touche
+     * ce mois-là et lui seul ; le Waqf prend la suite au mois suivant.
+     *
+     * Les fins de mois sont les cas qui cassaient : radiée le 31 janvier, la
+     * fenêtre de 31 jours de février (28/02 − 30 jours = 29/01) la comptait
+     * une seconde fois pour l'investisseur ; radiée le 31 mars, c'était avril.
      */
     public function test_aucun_mois_n_est_paye_deux_fois_ni_oublie(): void
     {
-        $compte = $this->compteAvecActions(10);
-        $waqf = Investisseur::waqfCaritatif()->compteOuCree('waqf');
+        foreach ([
+            '2027-01-31' => ['2027-01', '2027-02', '2027-03'],
+            '2027-01-29' => ['2027-01', '2027-02', '2027-03'],
+            '2027-03-31' => ['2027-03', '2027-04', '2027-05'],
+            '2027-03-10' => ['2027-03', '2027-04', '2027-05'],
+        ] as $dateRadiation => $mois) {
+            $compte = $this->compteAvecActions(10);
+            $waqf = Investisseur::waqfCaritatif()->compteOuCree('waqf');
 
-        $avant = [];
-        foreach (['2027-01', '2027-02', '2027-03'] as $mois) {
-            $avant[$mois] = $waqf->nombreActionsAu(Carbon::parse($mois . '-01')->endOfMonth()->toDateString());
-        }
+            $avant = [];
+            foreach ($mois as $m) {
+                $avant[$m] = $waqf->nombreActionsAu(Carbon::parse($m . '-01')->endOfMonth()->toDateString());
+            }
 
-        $radiation = $this->radiation($compte, 4, '2027-01-31');
-        RachatParLeWaqf::pour($radiation);
+            $radiation = $this->radiation($compte, 4, $dateRadiation);
+            RachatParLeWaqf::pour($radiation);
 
-        foreach (['2027-01', '2027-02', '2027-03'] as $mois) {
-            $periode = Carbon::parse($mois . '-01');
-            $investisseur = $compte->fresh()->actionsRetenuesPourDividende($periode, 31);
-            $leWaqf = $waqf->fresh()->nombreActionsAu($periode->copy()->endOfMonth()->toDateString()) - $avant[$mois];
+            foreach ($mois as $i => $m) {
+                $periode = Carbon::parse($m . '-01');
+                $investisseur = $compte->fresh()->actionsRetenuesPourDividende($periode, 31);
+                $leWaqf = $waqf->fresh()->nombreActionsAu($periode->copy()->endOfMonth()->toDateString()) - $avant[$m];
 
-            $this->assertSame(10, $investisseur + $leWaqf, "En $mois, les 4 actions sont comptées " . ($investisseur + $leWaqf - 6) . ' fois.');
+                $this->assertSame(10, $investisseur + $leWaqf, "Radiée le $dateRadiation, en $m les 4 actions sont comptées " . ($investisseur + $leWaqf - 6) . ' fois.');
+                // Le mois de la sortie chez l'investisseur, les suivants chez le Waqf.
+                $this->assertSame($i === 0 ? 10 : 6, $investisseur, "Radiée le $dateRadiation, l'investisseur en $m.");
+            }
         }
     }
 
@@ -185,6 +197,47 @@ class RachatParLeWaqfTest extends TestCase
         $this->assertStringContainsString('Radiation ' . $radiation->numero_radiation . ' — Essai Rachat (' . $compte->numero_compte . ')', $html);
     }
 
+    /**
+     * L'attestation de radiation annonce le dividende que les actions touchent
+     * encore : l'investisseur qui sort ne doit pas l'apprendre par un appel.
+     */
+    public function test_l_attestation_annonce_le_dernier_dividende(): void
+    {
+        $compte = $this->compteAvecActions(10);
+        $radiation = $this->radiation($compte, 10, '2027-03-15');
+
+        $html = $this->attestationDeRadiation($radiation);
+        $this->assertStringContainsString('ouvrent encore droit au dividende de', $html);
+        $this->assertStringContainsString('mars 2027', $html);
+        $this->assertStringContainsString('puis versé', $html, 'Compte vidé : le dividende lui sera versé.');
+
+        // Une fois mars distribué, l'attestation dit ce qu'il a rapporté.
+        $compte->dividendes()->create([
+            'periode' => '2027-03-01', 'nombre_actions' => 10, 'benefice_par_action' => 1000,
+            'montant_calcule' => 10000, 'statut' => 'credite',
+        ]);
+        $html = $this->attestationDeRadiation($radiation->fresh());
+        $this->assertStringContainsString('a été porté au compte', $html);
+        $this->assertStringContainsString('10 000 CFA', $html);
+
+        // Règle de sortie à zéro : les actions ne touchent plus rien, on n'annonce rien.
+        ParametreDividende::actuel()->update(['delai_radiation_jours' => 0]);
+        $html = $this->attestationDeRadiation($radiation->fresh());
+        $this->assertStringNotContainsString('dividende de', $html);
+    }
+
+    private function attestationDeRadiation(Radiation $radiation): string
+    {
+        $donnees = null;
+        \Illuminate\Support\Facades\View::composer('pdf.attestation-radiation', function ($vue) use (&$donnees) {
+            $donnees = $vue->getData();
+        });
+
+        $this->actingAs($this->personnel())->get(route('radiations.attestation', $radiation))->assertOk();
+
+        return view('pdf.attestation-radiation', $donnees)->render();
+    }
+
     public function test_le_filtre_rachat_n_apparait_que_sur_un_compte_qui_en_porte(): void
     {
         $compte = $this->compteAvecActions(10);
@@ -245,7 +298,7 @@ class RachatParLeWaqfTest extends TestCase
         $this->assertNull($radiation->fresh()->rachat);
 
         RachatParLeWaqf::changerMode($radiation->fresh(), RachatParLeWaqf::APRES_DELAI);
-        $this->assertSame('2027-04-10', $radiation->fresh()->rachat->date_achat->toDateString());
+        $this->assertSame('2027-04-01', $radiation->fresh()->rachat->date_achat->toDateString());
         $this->assertSame(RachatParLeWaqf::APRES_DELAI, $radiation->fresh()->mode_rachat);
     }
 

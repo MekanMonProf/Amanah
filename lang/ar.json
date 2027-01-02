@@ -1,7 +1,6 @@
 {
     "+ Publier un document": "+ نشر مستند",
     ":formule — telle que l'attestation la portera.": ":formule — بالصيغة التي ستحملها الشهادة.",
-    ":jours jours après la radiation": "بعد :jours يومًا من الشطب",
     ":nombre demande(s) d'accès en attente": ":nombre طلب(ات) وصول في الانتظار",
     ":nombre demande(s) de support à traiter": ":nombre طلب(ات) دعم بانتظار المعالجة",
     ":nombre document(s)": ":nombre مستندًا",
@@ -297,7 +296,6 @@
     "Passer cet achat en commercial": "نقل هذا الشراء إلى التجاري",
     "Passer cet achat en waqf": "نقل هذا الشراء إلى الوقف",
     "PDF, image ou document bureautique, 10 Mo au plus.": "PDF أو صورة أو مستند مكتبي، 10 ميغابايت كحد أقصى.",
-    "Pendant :jours jours, ces actions toucheront le dividende deux fois : chez l'investisseur sortant et chez le Waqf.": "طوال :jours يومًا، ستتقاضى هذه الأسهم الربح مرتين: لدى المستثمر المغادر ولدى الوقف.",
     "Périodes fixées": "الفترات المحددة",
     "personne ne suit ces dossiers": "لا أحد يتابع هذه الملفات",
     "Personnes concernées": "الأشخاص المعنيون",
@@ -1349,5 +1347,6 @@
     "Pièces manquantes": "الوثائق الناقصة",
     ":nombre dossier(s)": ":nombre ملف/ملفات",
     "Tous les dossiers actifs sont complets.": "جميع الملفات النشطة مكتملة.",
-    "Il manque…": "ينقص…"
+    "Il manque…": "ينقص…",
+    "Le dividende du mois de la radiation sera payé deux fois sur ces actions : chez l'investisseur sortant et chez le Waqf.": "سيُدفع ربح شهر الشطب مرتين على هذه الأسهم: للمستثمر المغادر وللوقف."
 }

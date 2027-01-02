@@ -1,7 +1,6 @@
 {
     "+ Publier un document": "+ Publish a document",
     ":formule — telle que l'attestation la portera.": ":formule — as the certificate will word it.",
-    ":jours jours après la radiation": ":jours days after the redemption",
     ":nombre demande(s) d'accès en attente": ":nombre access request(s) waiting",
     ":nombre demande(s) de support à traiter": ":nombre support request(s) to handle",
     ":nombre document(s)": ":nombre document(s)",
@@ -296,7 +295,6 @@
     "Passer cet achat en commercial": "Move this purchase to commercial",
     "Passer cet achat en waqf": "Move this purchase to waqf",
     "PDF, image ou document bureautique, 10 Mo au plus.": "PDF, image or office document, 10 MB at most.",
-    "Pendant :jours jours, ces actions toucheront le dividende deux fois : chez l'investisseur sortant et chez le Waqf.": "For :jours days, these shares will receive the dividend twice: with the outgoing investor and with the Waqf.",
     "Périodes fixées": "Periods set",
     "personne ne suit ces dossiers": "nobody is following these files",
     "Personnes concernées": "People involved",
@@ -1349,5 +1347,6 @@
     "Pièces manquantes": "Missing documents",
     ":nombre dossier(s)": ":nombre file(s)",
     "Tous les dossiers actifs sont complets.": "All active files are complete.",
-    "Il manque…": "Missing…"
+    "Il manque…": "Missing…",
+    "Le dividende du mois de la radiation sera payé deux fois sur ces actions : chez l'investisseur sortant et chez le Waqf.": "The dividend for the month of the redemption will be paid twice on these shares: to the outgoing investor and to the Waqf."
 }

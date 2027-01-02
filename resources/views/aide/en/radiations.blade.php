@@ -52,12 +52,14 @@
 
 <ul>
     <li><strong>After the redemption period</strong> (default, recommended): the
-        redemption plus the period set on the dividends page, 31 days today. The
-        outgoing investor receives the dividend until that date, the Waqf from it
-        onward: no month is paid twice, none is lost.</li>
+        redemption plus the period set on the dividends page (31 days today), never
+        later than the 1st of the following month. With 31 days it is therefore always
+        the 1st of the month after the redemption: redeemed on 11/11, the buyback is
+        dated 01/12. The outgoing investor receives the dividend for the month of exit,
+        the Waqf for the months after: no month is paid twice, none is lost.</li>
     <li><strong>On the redemption day</strong>: the Waqf counts the shares at once.
-        During the period, they receive the dividend twice, with the outgoing investor
-        and with the Waqf.</li>
+        The dividend for the month of the redemption is then paid twice, to the
+        outgoing investor and to the Waqf.</li>
     <li><strong>On the payment day</strong>: the buyback is only recorded with the
         payment that settles the capital, and takes its date. Until then, the history
         announces it without counting it.</li>
@@ -104,6 +106,16 @@
     Every payout produces a <strong>receipt</strong> in PDF, downloadable from the
     entry line, and a <strong>certificate</strong> reachable through a signed link
     that does not oblige the recipient to hold an account.
+</p>
+
+<p class="note">
+    <strong>The last dividend is announced in advance.</strong> Whoever leaves
+    mid-month still receives that month's dividend, but it is only known once the
+    month is distributed, that is, after the exit. The redemption certificate says
+    so: "the redeemed shares are still entitled to the November 2026 dividend; it
+    will be credited after its distribution, then paid". Once the month is
+    distributed, it gives the amount. The investor no longer learns of this dividend
+    through a phone call.
 </p>
 
 <h2>Correcting or cancelling a redemption</h2>

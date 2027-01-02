@@ -58,6 +58,13 @@
 </p>
 
 <p>
+    That dividend is the one <strong>for the month of the redemption, and that month
+    only</strong>. Redeemed on 31 March, an investor receives March, not April: the
+    exit window never spills over into the next month, even when it has fewer than
+    31 days.
+</p>
+
+<p>
     These two rules are read identically by the dividend calculation and by the
     consistency-check command: they cannot drift apart.
 </p>

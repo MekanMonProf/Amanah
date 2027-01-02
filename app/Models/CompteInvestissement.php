@@ -104,6 +104,12 @@ class CompteInvestissement extends Model
      * Les actions qui ouvrent droit au dividende d'une période : celles détenues à la
      * fin du mois, plus celles radiées à l'intérieur de la fenêtre de sortie.
      *
+     * La fenêtre ne sort jamais du mois. Comptée en jours seulement, celle de
+     * 31 jours remontait dans le mois précédent dès que le mois en avait moins :
+     * radié le 31 mars, un investisseur touchait mars, puis avril encore
+     * (30 avril − 30 jours = 31 mars). La règle dit « le dividende de ce mois »,
+     * pas celui du suivant.
+     *
      * Une seule définition, parce qu'elle sert à deux endroits qui doivent dire la même
      * chose : le calcul des dividendes, et le contrôle de cohérence qui le vérifie. Les
      * laisser diverger ferait signaler comme anomalie ce que la règle autorise.
@@ -116,9 +122,12 @@ class CompteInvestissement extends Model
         $retenues = $this->nombreActionsAu($finDeMois->toDateString());
 
         if ($delaiRadiationJours > 0) {
+            $debut = $finDeMois->copy()->startOfDay()->subDays($delaiRadiationJours - 1)
+                ->max($finDeMois->copy()->startOfMonth());
+
             $retenues += (int) $this->radiations()
                 ->whereBetween('date_radiation', [
-                    $finDeMois->copy()->subDays($delaiRadiationJours - 1)->toDateString(),
+                    $debut->toDateString(),
                     $finDeMois->toDateString(),
                 ])
                 ->sum('nombre_actions_radiees');

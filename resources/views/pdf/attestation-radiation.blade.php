@@ -154,6 +154,24 @@
         @endif
     </p>
 
+    {{-- Le dernier dividende, dit d'avance : sans cela, l'investisseur croyait
+         son compte soldé et apprenait plus tard qu'un dividende l'attendait. --}}
+    @if (! empty($dernierDividende))
+        <p class="texte avertissement">
+            @if ($dernierDividende['montant'] === null)
+                Les actions radiées ouvrent encore droit au dividende de
+                <strong>{{ $dernierDividende['mois']->translatedFormat('F Y') }}</strong>, mois de la radiation.
+                Ce dividende n'est pas compris dans le capital ci-dessus : il sera porté au compte
+                après sa distribution{{ $actionsRestantes > 0 ? '' : ', puis versé' . ($succession ? ' à la succession' : '') }}.
+            @else
+                Le dividende de <strong>{{ $dernierDividende['mois']->translatedFormat('F Y') }}</strong>,
+                mois de la radiation, a été porté au compte :
+                <strong>{{ number_format($dernierDividende['montant'], 0, ',', ' ') }} CFA</strong>,
+                en plus du capital ci-dessus.
+            @endif
+        </p>
+    @endif
+
     <div class="zone-signature">
         <p>Fait à Dakar, le {{ $dateGeneration->translatedFormat('d F Y') }}.</p>
         <br><br>

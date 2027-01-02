@@ -52,11 +52,14 @@
 
 <ul>
     <li><strong>Après le délai de radiation</strong> (choix par défaut, recommandé) : la
-        radiation plus le délai réglé sur la page des dividendes, 31 jours aujourd'hui.
-        L'investisseur sortant touche le dividende jusqu'à cette date, le Waqf à partir
-        d'elle : aucun mois n'est payé deux fois, aucun n'est perdu.</li>
+        radiation plus le délai réglé sur la page des dividendes (31 jours aujourd'hui),
+        sans dépasser le 1<sup>er</sup> jour du mois suivant. Avec 31 jours, c'est donc
+        toujours le 1<sup>er</sup> du mois qui suit la radiation : radiée le 11/11, le
+        rachat est daté du 01/12. L'investisseur sortant touche le dividende de son
+        mois de sortie, le Waqf celui des mois suivants : aucun mois n'est payé deux
+        fois, aucun n'est perdu.</li>
     <li><strong>Le jour de la radiation</strong> : le Waqf compte les actions tout de
-        suite. Pendant le délai, elles touchent le dividende deux fois, chez
+        suite. Le dividende du mois de la radiation est alors payé deux fois, chez
         l'investisseur sortant et chez le Waqf.</li>
     <li><strong>Le jour du versement</strong> : le rachat n'est enregistré qu'au
         versement qui solde le capital, et prend sa date. Jusque-là, l'historique
@@ -104,6 +107,16 @@
     Chaque versement produit un <strong>reçu</strong> en PDF, téléchargeable depuis la
     ligne d'écriture, et une <strong>attestation</strong> consultable par un lien
     signé qui n'oblige pas le destinataire à avoir un compte.
+</p>
+
+<p class="note">
+    <strong>Le dernier dividende est annoncé d'avance.</strong> Celui qui sort en
+    cours de mois touche encore le dividende de ce mois, mais il n'est connu qu'une
+    fois le mois distribué, donc après son départ. L'attestation de radiation le lui
+    dit : « les actions radiées ouvrent encore droit au dividende de novembre 2026 ;
+    il sera porté au compte après sa distribution, puis versé ». Une fois le mois
+    distribué, elle indique le montant. L'investisseur ne découvre plus ce dividende
+    par un appel.
 </p>
 
 <h2>Corriger ou annuler une radiation</h2>

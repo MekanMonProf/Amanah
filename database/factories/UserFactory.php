@@ -25,8 +25,15 @@ class UserFactory extends Factory
     public function definition(): array
     {
         return [
-            'name' => fake()->name(),
+            // La table users porte nom et prénom, pas le « name » du modèle
+            // Laravel d'origine.
+            'nom' => fake()->lastName(),
+            'prenom' => fake()->firstName(),
             'email' => fake()->unique()->safeEmail(),
+            'role' => 'gestionnaire',
+            'langue' => 'fr',
+            'actif' => true,
+            'doit_changer_mot_de_passe' => false,
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),

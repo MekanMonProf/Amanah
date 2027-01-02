@@ -3,7 +3,7 @@
 namespace Tests\Feature\Auth;
 
 use App\Models\User;
-use Illuminate\Auth\Notifications\ResetPassword;
+use App\Notifications\ReinitialisationMotDePasseNotification as ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Livewire\Volt\Volt;
@@ -29,8 +29,8 @@ class PasswordResetTest extends TestCase
         $user = User::factory()->create();
 
         Volt::test('pages.auth.forgot-password')
-            ->set('email', $user->email)
-            ->call('sendPasswordResetLink');
+            ->set('identifiant', $user->email)
+            ->call('demander');
 
         Notification::assertSentTo($user, ResetPassword::class);
     }
@@ -42,8 +42,8 @@ class PasswordResetTest extends TestCase
         $user = User::factory()->create();
 
         Volt::test('pages.auth.forgot-password')
-            ->set('email', $user->email)
-            ->call('sendPasswordResetLink');
+            ->set('identifiant', $user->email)
+            ->call('demander');
 
         Notification::assertSentTo($user, ResetPassword::class, function ($notification) {
             $response = $this->get('/reset-password/'.$notification->token);
@@ -63,14 +63,14 @@ class PasswordResetTest extends TestCase
         $user = User::factory()->create();
 
         Volt::test('pages.auth.forgot-password')
-            ->set('email', $user->email)
-            ->call('sendPasswordResetLink');
+            ->set('identifiant', $user->email)
+            ->call('demander');
 
         Notification::assertSentTo($user, ResetPassword::class, function ($notification) use ($user) {
             $component = Volt::test('pages.auth.reset-password', ['token' => $notification->token])
                 ->set('email', $user->email)
-                ->set('password', 'password')
-                ->set('password_confirmation', 'password');
+                ->set('password', 'Nouveau-mot-de-passe-2027')
+                ->set('password_confirmation', 'Nouveau-mot-de-passe-2027');
 
             $component->call('resetPassword');
 

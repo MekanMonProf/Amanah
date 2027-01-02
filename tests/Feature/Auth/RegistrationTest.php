@@ -3,34 +3,33 @@
 namespace Tests\Feature\Auth;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Livewire\Volt\Volt;
 use Tests\TestCase;
 
+/**
+ * Pas d'inscription libre sur AMANAH : les comptes du personnel sont créés par
+ * un administrateur, ceux des investisseurs par leur gestionnaire depuis la
+ * fiche. Le gabarit Laravel d'origine testait l'inscription ; ces tests
+ * vérifient au contraire qu'elle reste fermée.
+ */
 class RegistrationTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_registration_screen_can_be_rendered(): void
+    public function test_la_page_d_inscription_n_existe_pas(): void
     {
-        $response = $this->get('/register');
-
-        $response
-            ->assertOk()
-            ->assertSeeVolt('pages.auth.register');
+        $this->get('/register')->assertNotFound();
     }
 
-    public function test_new_users_can_register(): void
+    public function test_personne_ne_peut_s_inscrire_seul(): void
     {
-        $component = Volt::test('pages.auth.register')
-            ->set('name', 'Test User')
-            ->set('email', 'test@example.com')
-            ->set('password', 'password')
-            ->set('password_confirmation', 'password');
+        $this->post('/register', [
+            'nom' => 'Intrus',
+            'email' => 'intrus@example.com',
+            'password' => 'Mot-de-passe-2027',
+            'password_confirmation' => 'Mot-de-passe-2027',
+        ]);
 
-        $component->call('register');
-
-        $component->assertRedirect(route('dashboard', absolute: false));
-
-        $this->assertAuthenticated();
+        $this->assertGuest();
+        $this->assertDatabaseMissing('users', ['email' => 'intrus@example.com']);
     }
 }

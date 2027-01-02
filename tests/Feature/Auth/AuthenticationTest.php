@@ -25,8 +25,8 @@ class AuthenticationTest extends TestCase
         $user = User::factory()->create();
 
         $component = Volt::test('pages.auth.login')
-            ->set('form.email', $user->email)
-            ->set('form.password', 'password');
+            ->set('identifiant', $user->email)
+            ->set('password', 'password');
 
         $component->call('login');
 
@@ -42,14 +42,41 @@ class AuthenticationTest extends TestCase
         $user = User::factory()->create();
 
         $component = Volt::test('pages.auth.login')
-            ->set('form.email', $user->email)
-            ->set('form.password', 'wrong-password');
+            ->set('identifiant', $user->email)
+            ->set('password', 'wrong-password');
 
         $component->call('login');
 
         $component
             ->assertHasErrors()
             ->assertNoRedirect();
+
+        $this->assertGuest();
+    }
+
+    /** La plupart des investisseurs n'ont pas d'email : ils se connectent par téléphone, sous n'importe quelle forme. */
+    public function test_un_investisseur_se_connecte_par_son_telephone(): void
+    {
+        $user = User::factory()->create(['email' => null, 'telephone' => '+221771234567', 'role' => 'investisseur']);
+
+        Volt::test('pages.auth.login')
+            ->set('identifiant', '77 123 45 67')
+            ->set('password', 'password')
+            ->call('login')
+            ->assertHasNoErrors();
+
+        $this->assertAuthenticatedAs($user);
+    }
+
+    public function test_un_compte_desactive_ne_se_connecte_pas(): void
+    {
+        $user = User::factory()->create(['actif' => false]);
+
+        Volt::test('pages.auth.login')
+            ->set('identifiant', $user->email)
+            ->set('password', 'password')
+            ->call('login')
+            ->assertHasErrors('identifiant');
 
         $this->assertGuest();
     }

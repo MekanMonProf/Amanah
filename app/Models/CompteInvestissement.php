@@ -204,6 +204,32 @@ class CompteInvestissement extends Model
     }
 
     /**
+     * Le capital des radiations de ce compte qui n'a pas encore été versé.
+     *
+     * Chaque radiation est comparée à ses propres versements, comme sur le
+     * tableau de bord : un trop-versé sur l'une n'efface pas le dû d'une autre.
+     */
+    public function capitalDeRadiationNonVerse(): float
+    {
+        $radiations = $this->radiations()->whereNull('annule_le')->get(['id', 'montant_total']);
+
+        if ($radiations->isEmpty()) {
+            return 0.0;
+        }
+
+        $verses = EcritureCompteFinancier::where('reference_type', 'radiations')
+            ->where('type_ecriture', 'paiement')
+            ->whereIn('reference_id', $radiations->pluck('id'))
+            ->selectRaw('reference_id, SUM(ABS(montant)) as verse')
+            ->groupBy('reference_id')
+            ->pluck('verse', 'reference_id');
+
+        return (float) $radiations->sum(
+            fn ($r) => max(0, round((float) $r->montant_total - (float) ($verses[$r->id] ?? 0), 2)),
+        );
+    }
+
+    /**
      * Logique commune : achète autant d'actions que le solde le permet, tant qu'il en couvre
      * au moins une. Utilisée par le réinvestissement automatique et le complément financier.
      *
@@ -234,13 +260,20 @@ class CompteInvestissement extends Model
 
         $observation = \App\Support\Observation::francais($observationCle, $observationParametres);
 
+        // Le capital d'une radiation attend sur le solde jusqu'à son versement :
+        // il est dû à l'investisseur sortant, pas disponible pour racheter des
+        // actions. Sans cette réserve, la distribution suivante rachetait ses
+        // actions avec son propre capital (A0218, 400 000 CFA en octobre 2026).
+        $reserve = $this->capitalDeRadiationNonVerse();
+        $disponible = fn () => $this->solde() - $reserve;
+
         $nbAchatsRealises = 0;
         $garantieFou = 0;
 
-        while ($this->solde() >= $prixAction && $garantieFou < 1000) {
+        while ($disponible() >= $prixAction && $garantieFou < 1000) {
             $garantieFou++;
 
-            $nbActions = intdiv((int) floor($this->solde()), (int) $prixAction);
+            $nbActions = intdiv((int) floor($disponible()), (int) $prixAction);
             if ($nbActions < 1) {
                 break;
             }
@@ -282,6 +315,14 @@ class CompteInvestissement extends Model
     public function tenterReinvestissementAutomatique(?int $userId = null, ?string $observationCle = null, array $observationParametres = [], ?string $dateAchat = null): void
     {
         if (! $this->reinvestissement_auto) {
+            return;
+        }
+
+        // Un compte sorti n'a plus rien à réinvestir : son dernier dividende est
+        // à lui verser. Le réinvestir lui rachèterait des actions après son
+        // départ et rouvrirait le compte — c'est pour cela qu'A0133 avait dû
+        // être mis à « Non » à la main.
+        if ($this->nombreActionsAu($dateAchat ?? now()->toDateString()) <= 0) {
             return;
         }
 

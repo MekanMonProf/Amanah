@@ -64,6 +64,14 @@
     31 days.
 </p>
 
+<p class="note">
+    <strong>Decision of 02/01/2027:</strong> management chose to set this rule to
+    <strong>0 days</strong> once December 2026 has been distributed. The outgoing
+    investor is then paid and settled the same day; the dividend for the month of
+    exit goes to the Waqf, which bought the shares back that day (see
+    <em>Redemptions</em>).
+</p>
+
 <p>
     These two rules are read identically by the dividend calculation and by the
     consistency-check command: they cannot drift apart.
@@ -98,4 +106,11 @@
     September dividend carry 30 September. They therefore earn the October
     dividend, even if September and October are distributed together in January.
     Distributing several months late costs shareholders no month.
+</p>
+
+<p>
+    Reinvestment never touches <strong>money owed to an outgoing investor</strong>.
+    Redemption capital not yet paid stays on the balance, set aside: only the rest
+    can buy shares. And an account with no shares left reinvests nothing: its last
+    dividend stays as cash, to be paid out, even if automatic reinvestment is on.
 </p>

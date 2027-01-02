@@ -51,7 +51,7 @@
 </p>
 
 <ul>
-    <li><strong>Après le délai de radiation</strong> (choix par défaut, recommandé) : la
+    <li><strong>Après le délai de radiation</strong> : la
         radiation plus le délai réglé sur la page des dividendes (31 jours aujourd'hui),
         sans dépasser le 1<sup>er</sup> jour du mois suivant. Avec 31 jours, c'est donc
         toujours le 1<sup>er</sup> du mois qui suit la radiation : radiée le 11/11, le
@@ -59,12 +59,26 @@
         mois de sortie, le Waqf celui des mois suivants : aucun mois n'est payé deux
         fois, aucun n'est perdu.</li>
     <li><strong>Le jour de la radiation</strong> : le Waqf compte les actions tout de
-        suite. Le dividende du mois de la radiation est alors payé deux fois, chez
-        l'investisseur sortant et chez le Waqf.</li>
-    <li><strong>Le jour du versement</strong> : le rachat n'est enregistré qu'au
-        versement qui solde le capital, et prend sa date. Jusque-là, l'historique
-        l'annonce sans le compter.</li>
+        suite, même si le capital n'est pas versé. Tant que la règle de sortie n'est
+        pas à 0 jour, le dividende du mois de la radiation est alors payé deux fois,
+        chez l'investisseur sortant et chez le Waqf.</li>
+    <li><strong>Le jour du versement</strong> (choix par défaut, recommandé) : le
+        rachat n'est enregistré qu'au versement qui solde le capital, et prend sa date,
+        mais jamais avant la fin du délai. Le Waqf ne devient ainsi propriétaire que de
+        ce qu'il a payé. Jusque-là, les actions ne touchent le dividende chez personne,
+        et l'historique annonce le rachat sans le compter.</li>
 </ul>
+
+<p class="note">
+    <strong>Décision du 02/01/2027 : un paiement immédiat rachète le jour même.</strong>
+    Pour cela, la règle de sortie de la page des dividendes doit être à
+    <strong>0 jour</strong>. L'investisseur qui sort ne touche alors pas le dividende
+    de son mois de sortie : le Waqf, qui l'a payé et détient les actions à la fin du
+    mois, le touche à sa place. Son compte est soldé le jour même, sans dernier
+    dividende à lui verser ensuite. Tant que la règle reste à 31 jours, le rachat
+    attend le 1<sup>er</sup> du mois suivant, pour que ce mois ne soit pas payé deux
+    fois.
+</p>
 
 <p>
     Le choix se change ensuite sur l'écran <strong>Corriger</strong> de la radiation,

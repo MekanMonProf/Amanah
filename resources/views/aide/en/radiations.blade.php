@@ -51,19 +51,32 @@
 </p>
 
 <ul>
-    <li><strong>After the redemption period</strong> (default, recommended): the
+    <li><strong>After the redemption period</strong>: the
         redemption plus the period set on the dividends page (31 days today), never
         later than the 1st of the following month. With 31 days it is therefore always
         the 1st of the month after the redemption: redeemed on 11/11, the buyback is
         dated 01/12. The outgoing investor receives the dividend for the month of exit,
         the Waqf for the months after: no month is paid twice, none is lost.</li>
-    <li><strong>On the redemption day</strong>: the Waqf counts the shares at once.
-        The dividend for the month of the redemption is then paid twice, to the
-        outgoing investor and to the Waqf.</li>
-    <li><strong>On the payment day</strong>: the buyback is only recorded with the
-        payment that settles the capital, and takes its date. Until then, the history
-        announces it without counting it.</li>
+    <li><strong>On the redemption day</strong>: the Waqf counts the shares at once,
+        even if the capital has not been paid. Unless the exit rule is at 0 days, the
+        dividend for the month of the redemption is then paid twice, to the outgoing
+        investor and to the Waqf.</li>
+    <li><strong>On the payment day</strong> (default, recommended): the buyback is
+        only recorded with the payment that settles the capital, and takes its date,
+        but never before the end of the period. The Waqf thus only owns what it has
+        paid for. Until then, the shares earn no dividend for anyone, and the history
+        announces the buyback without counting it.</li>
 </ul>
+
+<p class="note">
+    <strong>Decision of 02/01/2027: an immediate payment buys back the same day.</strong>
+    For that, the exit rule on the dividends page must be at <strong>0 days</strong>.
+    The outgoing investor then does not receive the dividend for the month of exit:
+    the Waqf, which has paid and holds the shares at the end of the month, receives it
+    instead. The account is settled the same day, with no last dividend to pay
+    afterwards. As long as the rule stays at 31 days, the buyback waits for the 1st of
+    the following month, so that this month is not paid twice.
+</p>
 
 <p>
     The choice can be changed afterwards on the redemption's <strong>Correct</strong>

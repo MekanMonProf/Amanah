@@ -65,6 +65,13 @@
     ne déborde jamais sur le mois suivant, même quand celui-ci a moins de 31 jours.
 </p>
 
+<p class="note">
+    <strong>Décision du 02/01/2027 :</strong> la direction a choisi de passer cette
+    règle à <strong>0 jour</strong> une fois décembre 2026 distribué. L'investisseur qui
+    sort est alors payé et soldé le jour même ; le dividende de son mois de sortie va
+    au Waqf, qui a racheté ses actions ce jour-là (voir <em>Radiations</em>).
+</p>
+
 <p>
     Ces deux règles sont lues à l'identique par le calcul des dividendes et par la
     commande de contrôle de cohérence : elles ne peuvent pas diverger.
@@ -101,4 +108,12 @@
     dividende d'octobre, même si septembre et octobre sont distribués ensemble en
     janvier. Distribuer plusieurs mois en retard ne fait perdre aucun mois aux
     actionnaires.
+</p>
+
+<p>
+    Le réinvestissement ne touche jamais à <strong>l'argent dû à un investisseur qui
+    sort</strong>. Le capital d'une radiation pas encore versé reste sur le solde, mis
+    de côté : seul le reste peut racheter des actions. Et un compte qui n'a plus
+    d'action ne réinvestit rien : son dernier dividende reste en argent, à lui verser,
+    même si le réinvestissement automatique est sur « Oui ».
 </p>

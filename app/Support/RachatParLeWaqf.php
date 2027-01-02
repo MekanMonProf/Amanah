@@ -38,13 +38,21 @@ use Illuminate\Validation\ValidationException;
  *   pendant le délai, l'investisseur sortant les compte aussi.
  *
  *   Le jour du versement : le rachat n'existe qu'une fois le capital
- *   entièrement versé. Jusque-là, les actions ne sont à personne.
+ *   entièrement versé, et jamais avant la fin du délai. Jusque-là, les
+ *   actions ne sont à personne. C'est le choix proposé par défaut depuis le
+ *   02/01/2027 : le Waqf ne devient propriétaire que de ce qu'il a payé.
+ *   Avec la règle de sortie à 0 jour, un paiement immédiat rachète le jour
+ *   même, et le Waqf touche le dividende du mois de la radiation à la place
+ *   de l'investisseur sortant (décision du 02/01/2027).
  */
 class RachatParLeWaqf
 {
     public const APRES_DELAI = 'apres_delai';
     public const JOUR_RADIATION = 'jour_radiation';
     public const JOUR_VERSEMENT = 'jour_versement';
+
+    /** Le moment coché d'avance sur l'écran de radiation. */
+    public const PAR_DEFAUT = self::JOUR_VERSEMENT;
 
     /** Les trois moments possibles, dans l'ordre où l'écran les propose. */
     public const MODES = [
@@ -107,6 +115,12 @@ class RachatParLeWaqf
         if ($versement === null) {
             return null;
         }
+
+        // Jamais avant la fin du délai : tant que l'investisseur sortant touche
+        // le dividende du mois de sa radiation, le Waqf ne peut pas le toucher
+        // aussi. Avec la règle de sortie à 0 jour, la fin du délai est la
+        // radiation elle-même, et un paiement immédiat rachète le jour même.
+        $versement = $versement->max(self::finDuDelai($radiation->date_radiation));
 
         // Un versement saisi après coup dans un mois déjà distribué ne peut pas
         // y loger le rachat : ce dividende est versé. Le Waqf prend les actions

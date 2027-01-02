@@ -41,7 +41,7 @@ class RadiationCreate extends Component
 
     /** Le moment où le Waqf devient propriétaire des actions — voir RachatParLeWaqf::MODES. */
     #[Validate('required|in:apres_delai,jour_radiation,jour_versement')]
-    public string $mode_rachat = \App\Support\RachatParLeWaqf::APRES_DELAI;
+    public string $mode_rachat = \App\Support\RachatParLeWaqf::PAR_DEFAUT;
 
     public int $actionsDetenues = 0;
     public bool $radiationAutorisee = true;

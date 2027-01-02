@@ -220,7 +220,6 @@
     "Le jour du versement": "On the payment day",
     "Le rachat :numero par le Waqf ne peut plus être repris : :raison": "Buyback :numero by the Waqf can no longer be reworked: :raison",
     "Le rachat :numero par le Waqf sera annulé avec elle.": "Buyback :numero by the Waqf will be cancelled with it.",
-    "Le rachat est enregistré quand le capital est entièrement versé. Jusque-là, ces actions ne touchent le dividende chez personne après le délai.": "The buyback is recorded once the capital is fully paid. Until then, after the redemption period, these shares receive no dividend for anyone.",
     "Le relevé récapitule un mois entier ; les documents ci-dessus attestent chacun d'une opération.": "The statement sums up a whole month; each document above attests to a single operation.",
     "Le solde d'un compte :categorie ne se donne pas : seules ses actions peuvent aller au :waqf.": "The balance of a :categorie account cannot be given: only its shares can go to the :waqf.",
     "Le Waqf ne peut pas se faire un don à lui-même.": "The Waqf cannot make a gift to itself.",
@@ -331,7 +330,6 @@
     "Rechercher (n°, référence, provenance)...": "Search (no., reference, origin)...",
     "Rechercher dans le mode d'emploi": "Search the manual",
     "Rechercher un sujet…": "Search for a topic…",
-    "Recommandé : l'investisseur touche le dividende jusqu'à cette date, le Waqf à partir d'elle. Aucun mois n'est payé deux fois.": "Recommended: the investor receives the dividend until this date, the Waqf from it onward. No month is paid twice.",
     "Reçu :rang →": "Receipt :rang →",
     "Reçu de :nom": "Received from :nom",
     "reçu en actions waqf": "received as waqf shares",
@@ -1348,5 +1346,9 @@
     ":nombre dossier(s)": ":nombre file(s)",
     "Tous les dossiers actifs sont complets.": "All active files are complete.",
     "Il manque…": "Missing…",
-    "Le dividende du mois de la radiation sera payé deux fois sur ces actions : chez l'investisseur sortant et chez le Waqf.": "The dividend for the month of the redemption will be paid twice on these shares: to the outgoing investor and to the Waqf."
+    "Le dividende du mois de la radiation sera payé deux fois sur ces actions : chez l'investisseur sortant et chez le Waqf.": "The dividend for the month of the redemption will be paid twice on these shares: to the outgoing investor and to the Waqf.",
+    "L'investisseur touche le dividende jusqu'à cette date, le Waqf à partir d'elle, que le capital soit versé ou non.": "The investor receives the dividend until that date, the Waqf from it onward, whether the capital has been paid or not.",
+    "Le Waqf en devient propriétaire tout de suite, même si le capital n'est pas encore versé.": "The Waqf becomes the owner at once, even if the capital has not been paid yet.",
+    "Recommandé : le Waqf ne devient propriétaire que de ce qu'il a payé. Le rachat est enregistré le jour où le capital est entièrement versé ; jusque-là, ces actions ne touchent le dividende chez personne.": "Recommended: the Waqf only becomes the owner of what it has paid for. The buyback is recorded on the day the capital is fully paid; until then, these shares earn no dividend for anyone.",
+    "Jamais avant le :date : l'investisseur sortant touche le dividende de son mois.": "Never before :date: the outgoing investor receives the dividend for the month of exit."
 }

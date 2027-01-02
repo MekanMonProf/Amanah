@@ -221,7 +221,6 @@
     "Le jour du versement": "يوم الصرف",
     "Le rachat :numero par le Waqf ne peut plus être repris : :raison": "لم يعد ممكنًا التراجع عن إعادة الشراء :numero من طرف الوقف: :raison",
     "Le rachat :numero par le Waqf sera annulé avec elle.": "وستُلغى معه إعادة الشراء :numero من طرف الوقف.",
-    "Le rachat est enregistré quand le capital est entièrement versé. Jusque-là, ces actions ne touchent le dividende chez personne après le délai.": "تُسجَّل إعادة الشراء حين يُصرف رأس المال كاملاً. وحتى ذلك الحين، لا تتقاضى هذه الأسهم ربحًا لدى أحد بعد انقضاء المهلة.",
     "Le relevé récapitule un mois entier ; les documents ci-dessus attestent chacun d'une opération.": "يلخّص الكشف شهرًا كاملًا؛ أما المستندات أعلاه فيشهد كل منها على عملية واحدة.",
     "Le solde d'un compte :categorie ne se donne pas : seules ses actions peuvent aller au :waqf.": "رصيد حساب :categorie لا يُوهَب: أسهمه وحدها يمكن أن تذهب إلى :waqf.",
     "Le Waqf ne peut pas se faire un don à lui-même.": "لا يمكن للوقف أن يهب نفسه.",
@@ -332,7 +331,6 @@
     "Rechercher (n°, référence, provenance)...": "بحث (الرقم، المرجع، المصدر)...",
     "Rechercher dans le mode d'emploi": "البحث في دليل الاستخدام",
     "Rechercher un sujet…": "ابحث عن موضوع…",
-    "Recommandé : l'investisseur touche le dividende jusqu'à cette date, le Waqf à partir d'elle. Aucun mois n'est payé deux fois.": "مُوصى به: يتقاضى المستثمر الربح حتى هذا التاريخ، والوقف ابتداءً منه. فلا يُدفع شهر مرتين.",
     "Reçu :rang →": "الإيصال :rang →",
     "Reçu de :nom": "مستلَم من :nom",
     "reçu en actions waqf": "يُستلَم أسهماً وقفية",
@@ -1348,5 +1346,9 @@
     ":nombre dossier(s)": ":nombre ملف/ملفات",
     "Tous les dossiers actifs sont complets.": "جميع الملفات النشطة مكتملة.",
     "Il manque…": "ينقص…",
-    "Le dividende du mois de la radiation sera payé deux fois sur ces actions : chez l'investisseur sortant et chez le Waqf.": "سيُدفع ربح شهر الشطب مرتين على هذه الأسهم: للمستثمر المغادر وللوقف."
+    "Le dividende du mois de la radiation sera payé deux fois sur ces actions : chez l'investisseur sortant et chez le Waqf.": "سيُدفع ربح شهر الشطب مرتين على هذه الأسهم: للمستثمر المغادر وللوقف.",
+    "L'investisseur touche le dividende jusqu'à cette date, le Waqf à partir d'elle, que le capital soit versé ou non.": "يتقاضى المستثمر الربح حتى هذا التاريخ، والوقف ابتداءً منه، سواء صُرف رأس المال أم لا.",
+    "Le Waqf en devient propriétaire tout de suite, même si le capital n'est pas encore versé.": "يصبح الوقف مالكاً لها فوراً، حتى وإن لم يُصرف رأس المال بعد.",
+    "Recommandé : le Waqf ne devient propriétaire que de ce qu'il a payé. Le rachat est enregistré le jour où le capital est entièrement versé ; jusque-là, ces actions ne touchent le dividende chez personne.": "مُوصى به: لا يصبح الوقف مالكاً إلا لما دفع ثمنه. تُسجَّل إعادة الشراء يوم صرف رأس المال كاملاً؛ وحتى ذلك الحين لا تُدرّ هذه الأسهم ربحاً لأحد.",
+    "Jamais avant le :date : l'investisseur sortant touche le dividende de son mois.": "ولا يكون ذلك قبل :date أبداً: إذ يتقاضى المستثمر المغادر ربح شهره."
 }

@@ -285,6 +285,87 @@ class RachatParLeWaqfTest extends TestCase
         $this->assertSame('2027-04-05', $rachat->date_achat->toDateString(), 'Le rachat prend la date du versement qui solde le capital.');
     }
 
+    /**
+     * Décision du 02/01/2027 : le rachat se fait au jour du versement, et un
+     * paiement immédiat rachète le jour même. Avec la règle de sortie à 0 jour,
+     * le Waqf touche le mois de la radiation à la place de l'investisseur ; à
+     * 31 jours, le rachat attend le 1er du mois suivant pour ne pas payer ce
+     * mois deux fois.
+     */
+    public function test_au_jour_du_versement_un_paiement_immediat_ne_paie_aucun_mois_deux_fois(): void
+    {
+        foreach ([31 => '2027-04-01', 0 => '2027-03-10'] as $delai => $dateAttendue) {
+            ParametreDividende::actuel()->update(['delai_radiation_jours' => $delai]);
+
+            $compte = $this->compteAvecActions(10);
+            $waqf = Investisseur::waqfCaritatif()->compteOuCree('waqf');
+            $waqfFinMarsAvant = $waqf->nombreActionsAu('2027-03-31');
+
+            $radiation = $this->radiation($compte, 4, '2027-03-10', RachatParLeWaqf::JOUR_VERSEMENT);
+            $compte->ajouterEcriture(type: 'radiation', montant: 100000, dateEcriture: '2027-03-10', referenceType: 'radiations', referenceId: $radiation->id);
+            $this->versement($compte, $radiation, 100000, '2027-03-10');
+
+            $rachat = RachatParLeWaqf::pour($radiation);
+            $this->assertSame($dateAttendue, $rachat->date_achat->toDateString(), "Règle de sortie à $delai jour(s).");
+
+            $investisseurMars = $compte->fresh()->actionsRetenuesPourDividende(Carbon::parse('2027-03-01'), $delai);
+            $waqfMars = $waqf->fresh()->nombreActionsAu('2027-03-31') - $waqfFinMarsAvant;
+            $this->assertSame(10, $investisseurMars + $waqfMars, "Mars, règle à $delai jour(s) : les 4 actions comptées une fois.");
+            $this->assertSame($delai === 0 ? 4 : 0, $waqfMars, "Mars, règle à $delai jour(s) : part du Waqf.");
+        }
+    }
+
+    public function test_l_ecran_de_radiation_propose_le_jour_du_versement(): void
+    {
+        $compte = $this->compteAvecActions(10);
+        $this->actingAs($this->personnel());
+
+        \Livewire\Livewire::test(\App\Livewire\Radiations\RadiationCreate::class, ['compte' => $compte])
+            ->assertSet('mode_rachat', RachatParLeWaqf::JOUR_VERSEMENT);
+    }
+
+    /**
+     * Le réinvestissement automatique ne touche pas au capital d'une radiation
+     * pas encore versé : il est dû à l'investisseur sortant.
+     */
+    public function test_le_reinvestissement_ne_rachete_pas_avec_le_capital_non_verse(): void
+    {
+        $compte = $this->compteAvecActions(10);
+        $compte->update(['reinvestissement_auto' => true]);
+        $radiation = $this->radiation($compte, 4, '2027-03-10');
+        $compte->ajouterEcriture(type: 'radiation', montant: 100000, dateEcriture: '2027-03-10', referenceType: 'radiations', referenceId: $radiation->id);
+
+        $compte->fresh()->tenterReinvestissementAutomatique(dateAchat: '2027-03-31');
+        $this->assertSame(6, $compte->fresh()->nombreActions(), 'Les 100 000 CFA dus ne rachètent rien.');
+        $this->assertEqualsWithDelta(100000, $compte->fresh()->solde(), 0.01);
+
+        // Un dividende de 30 000 CFA, lui, rachète une action ; la réserve reste intacte.
+        $compte->ajouterEcriture(type: 'dividende', montant: 30000, dateEcriture: '2027-03-31');
+        $compte->fresh()->tenterReinvestissementAutomatique(dateAchat: '2027-03-31');
+        $this->assertSame(7, $compte->fresh()->nombreActions());
+        $this->assertEqualsWithDelta(105000, $compte->fresh()->solde(), 0.01);
+
+        // Une fois le capital versé, la réserve tombe.
+        $this->versement($compte, $radiation, 100000, '2027-04-02');
+        $this->assertEqualsWithDelta(0, $compte->fresh()->capitalDeRadiationNonVerse(), 0.01);
+    }
+
+    /** Un compte sorti garde son dernier dividende en argent, à lui verser. */
+    public function test_un_compte_sans_action_ne_reinvestit_pas_son_dernier_dividende(): void
+    {
+        $compte = $this->compteAvecActions(30);
+        $compte->update(['reinvestissement_auto' => true]);
+        $radiation = $this->radiation($compte, 30, '2027-03-10');
+        $compte->ajouterEcriture(type: 'radiation', montant: 750000, dateEcriture: '2027-03-10', referenceType: 'radiations', referenceId: $radiation->id);
+        $this->versement($compte, $radiation, 750000, '2027-03-10');
+
+        $compte->ajouterEcriture(type: 'dividende', montant: 30000, dateEcriture: '2027-03-31');
+        $compte->fresh()->tenterReinvestissementAutomatique(dateAchat: '2027-03-31');
+
+        $this->assertSame(0, $compte->fresh()->nombreActions(), 'Aucune action rachetée après le départ.');
+        $this->assertEqualsWithDelta(30000, $compte->fresh()->solde(), 0.01);
+    }
+
     public function test_le_moment_du_rachat_se_change_tant_que_rien_n_est_servi(): void
     {
         $radiation = $this->radiation($this->compteAvecActions(10), 3, '2027-03-10');
